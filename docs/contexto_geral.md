@@ -2,7 +2,7 @@
 
 ## Visão durável
 
-Resolvex Music é um estúdio intuitivo para instrumentistas, distribuído para Windows e macOS. A proposta não é reproduzir a identidade do Prisma Strings, mas resolver o mesmo trabalho de modo mais claro, guiado e extensível.
+Resolvex Music é um estúdio intuitivo para instrumentistas, distribuído para Windows e macOS. A proposta é oferecer uma experiência própria, clara, guiada e extensível.
 
 Crédito oficial do produto: **Desenvolvido por Willian Delboni**.
 
