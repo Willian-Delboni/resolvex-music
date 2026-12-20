@@ -4,6 +4,8 @@ Base funcional e visual do estúdio musical multiplataforma para Windows e macOS
 
 **Desenvolvido por Willian Delboni.**
 
+**Software proprietário de Willian Delboni. Todos os direitos reservados.** A disponibilização desta beta para testes não autoriza cópia, redistribuição, modificação ou criação de produtos derivados.
+
 > Beta para testes. A reprodução, o metrônomo e a gravação já funcionam; separação por IA, NAM/IR e Tone Match ainda estão em desenvolvimento.
 
 ## Baixar a versão beta
