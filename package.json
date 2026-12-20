@@ -1,0 +1,80 @@
+{
+  "name": "resolvex-music",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Estúdio musical intuitivo para Windows e macOS",
+  "author": "Willian Delboni",
+  "main": "electron-main.cjs",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "desktop": "electron .",
+    "test": "node tests/smoke.mjs && node tests/electron-smoke.cjs",
+    "test:installed": "node tests/installed-smoke.cjs",
+    "dist:win": "electron-builder --win nsis --x64 --publish never",
+    "dist:mac": "electron-builder --mac dmg --x64 --arm64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12",
+    "playwright": "^1.57.0"
+  },
+  "build": {
+    "appId": "com.williandelboni.resolvexmusic",
+    "productName": "Resolvex Music",
+    "copyright": "Copyright © 2026 Willian Delboni",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "styles.css",
+      "app.js",
+      "manifest.webmanifest",
+      "service-worker.js",
+      "assets/**/*",
+      "electron-main.cjs",
+      "electron-preload.cjs"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Resolvex-Music-Setup-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Resolvex Music"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "artifactName": "Resolvex-Music-${version}-${arch}.${ext}",
+      "category": "public.app-category.music",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "O Resolvex Music usa a entrada de áudio para gravar seu instrumento."
+      }
+    }
+  },
+  "allowScripts": {
+    "electron@39.8.10": true,
+    "electron-winstaller@5.4.0": true
+  }
+}

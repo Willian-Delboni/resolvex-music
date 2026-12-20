@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d111b" />
+  <title>Resolvex Music</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Resolvex Music">
+        <img src="assets/icon.svg" alt="" />
+        <span><strong>RESOLVEX</strong><small>MUSIC</small></span>
+      </a>
+
+      <button class="new-project" id="newProject"><span>＋</span>Novo projeto</button>
+
+      <nav aria-label="Navegação principal">
+        <p class="nav-label">ESTÚDIO</p>
+        <button class="nav-item active" data-view="studio"><span>◫</span>Estúdio</button>
+        <button class="nav-item" data-view="separate"><span>✦</span>Separar com IA <i>PRO</i></button>
+        <button class="nav-item" data-view="tone"><span>◉</span>Copiar timbre</button>
+        <button class="nav-item" data-view="tuner"><span>⌁</span>Afinador</button>
+        <p class="nav-label">BIBLIOTECA</p>
+        <button class="nav-item" data-view="projects"><span>▱</span>Meus projetos</button>
+        <button class="nav-item" data-view="tones"><span>⎍</span>Meus timbres</button>
+      </nav>
+
+      <div class="device-card">
+        <div class="device-row"><span class="status-dot"></span><span><small>ENTRADA</small><strong id="inputName">Microfone padrão</strong></span></div>
+        <button id="audioSetup" title="Configurar áudio">⚙</button>
+        <div class="mini-meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <button class="profile"><span>WD</span><span><strong>Will</strong><small>Projeto local</small></span><b>•••</b></button>
+      <p class="signature" style="margin:2px 8px 0;color:#566176;font-size:8px;letter-spacing:.2px">Desenvolvido por <strong style="color:#7b879c;font-weight:600">Willian Delboni</strong></p>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div class="project-title">
+          <button class="mobile-menu" aria-label="Abrir menu">☰</button>
+          <div><small>PROJETO ATUAL</small><input id="projectName" value="Minha sessão" aria-label="Nome do projeto" /></div>
+          <span class="saved"><b>✓</b> Salvo localmente</span>
+        </div>
+        <div class="top-actions">
+          <button class="ghost" id="undo" title="Desfazer">↶</button>
+          <button class="ghost" id="redo" title="Refazer">↷</button>
+          <button class="export" id="exportProject"><span>⇩</span> Exportar</button>
+        </div>
+      </header>
+
+      <section class="workspace">
+        <div class="welcome-row">
+          <div>
+            <p class="eyebrow">SEU ESTÚDIO, SEM COMPLICAÇÃO</p>
+            <h1>Vamos criar algo <em>incrível.</em></h1>
+            <p>Importe uma música, separe os instrumentos e grave por cima com o seu timbre.</p>
+          </div>
+          <div class="quick-actions">
+            <button class="quick primary" id="importAudio"><span>＋</span><b>Importar música</b><small>MP3, WAV, FLAC</small></button>
+            <button class="quick" id="startRecording"><span class="rec-icon">●</span><b>Gravar agora</b><small>Use sua interface</small></button>
+            <input type="file" id="audioFile" accept="audio/*" hidden />
+          </div>
+        </div>
+
+        <section class="session-card" aria-label="Sessão de áudio">
+          <div class="session-toolbar">
+            <div class="transport">
+              <button id="toStart" aria-label="Voltar ao início">|◀</button>
+              <button class="play" id="playPause" aria-label="Reproduzir">▶</button>
+              <button id="stop" aria-label="Parar">■</button>
+              <button class="record" id="record" aria-label="Gravar">●</button>
+            </div>
+            <div class="time-display"><strong id="currentTime">00:00.000</strong><small>/ <span id="duration">03:42.180</span></small></div>
+            <div class="tempo-control">
+              <button class="toggle active" id="metronome" aria-pressed="true"><span>♩</span>Metrônomo</button>
+              <label><small>BPM</small><input id="bpm" type="number" min="40" max="240" value="96" /></label>
+              <label><small>COMPASSO</small><select id="signature"><option>4/4</option><option>3/4</option><option>6/8</option></select></label>
+              <button class="toggle" id="countIn" aria-pressed="false">1 2 3 4</button>
+            </div>
+            <div class="zoom"><button id="zoomOut">−</button><span>⌕</span><button id="zoomIn">＋</button></div>
+          </div>
+
+          <div class="timeline-head"><div>FAIXAS <button id="addTrack">＋</button></div><div class="ruler" id="ruler"></div></div>
+          <div class="tracks" id="tracks">
+            <div class="playhead" id="playhead"></div>
+          </div>
+          <div class="master-strip"><span>SAÍDA MASTER</span><div class="master-meter"><i></i></div><strong id="masterDb">−6.2 dB</strong><button>◼</button></div>
+        </section>
+
+        <section class="bottom-grid">
+          <article class="smart-card tone-match">
+            <div class="card-icon gradient">◉</div>
+            <div><p class="eyebrow">RESOLVEX TONE MATCH</p><h2>Seu som, com o timbre do ídolo.</h2><p>Escolha uma faixa de referência. O Resolvex analisa a sonoridade e prepara uma cadeia NAM + IR para você.</p></div>
+            <button id="toneMatch">Analisar referência <span>→</span></button>
+          </article>
+          <article class="smart-card separation">
+            <div class="card-icon cyan">✦</div>
+            <div><p class="eyebrow">SEPARAÇÃO INTELIGENTE</p><h2>Quer ouvir cada detalhe?</h2><p>Separe voz, bateria, baixo, guitarra, teclado e outros em faixas independentes.</p></div>
+            <button id="separateAction">Separar esta música <span>→</span></button>
+          </article>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <dialog id="modal">
+    <form method="dialog">
+      <button class="modal-close" value="cancel" aria-label="Fechar">×</button>
+      <div id="modalContent"></div>
+    </form>
+  </dialog>
+  <script src="app.js" defer></script>
+</body>
+</html>

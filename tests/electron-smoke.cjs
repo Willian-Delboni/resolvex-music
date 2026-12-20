@@ -1,0 +1,43 @@
+const { _electron: electron } = require("playwright");
+const path = require("node:path");
+
+(async () => {
+  const errors = [];
+  const app = await electron.launch({ args: [path.resolve(__dirname, ".."), "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
+  try {
+    const page = await app.firstWindow();
+    page.on("pageerror", error => errors.push(error.message));
+    await page.waitForLoadState("domcontentloaded");
+
+    if ((await page.title()) !== "Resolvex Music") throw new Error("Título da janela incorreto");
+    await page.getByText("Desenvolvido por Willian Delboni").waitFor();
+    const initialTracks = await page.locator(".track").count();
+    if (initialTracks !== 5) throw new Error(`Esperava 5 faixas; encontrou ${initialTracks}`);
+
+    await page.locator("#addTrack").click();
+    if ((await page.locator(".track").count()) !== 6) throw new Error("Criação de faixa falhou");
+
+    await page.locator("#metronome").click();
+    if (await page.locator("#metronome").getAttribute("aria-pressed") !== "false") throw new Error("Metrônomo não alternou");
+
+    await page.locator("#playPause").click();
+    await page.waitForTimeout(350);
+    if ((await page.locator("#currentTime").innerText()) === "00:00.000") throw new Error("Transporte não avançou");
+    await page.locator("#stop").click();
+
+    await page.locator("#record").click();
+    await page.waitForTimeout(250);
+    if (!(await page.locator("#record").evaluate(element => element.classList.contains("active")))) throw new Error("Gravação não iniciou");
+    await page.locator("#record").click();
+    await page.waitForTimeout(350);
+    if ((await page.locator(".track").count()) !== 7) throw new Error("Faixa gravada não foi criada");
+
+    if (errors.length) throw new Error(`Erros na página: ${errors.join(" | ")}`);
+    console.log("Electron smoke test aprovado: janela, faixas, metrônomo, transporte e gravação.");
+  } finally {
+    await app.close();
+  }
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
