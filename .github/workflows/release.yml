@@ -38,6 +38,19 @@ jobs:
         run: ${{ matrix.command }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Testar aplicativo empacotado no Windows
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          $env:RESOLVEX_EXECUTABLE = Join-Path $PWD "dist\win-unpacked\Resolvex Music.exe"
+          npm run test:installed
+      - name: Testar aplicativo empacotado no macOS
+        if: matrix.os == 'macos-latest'
+        shell: bash
+        run: |
+          RESOLVEX_EXECUTABLE="$(find dist -type f -path '*/Resolvex Music.app/Contents/MacOS/Resolvex Music' | head -n 1)"
+          test -n "$RESOLVEX_EXECUTABLE"
+          RESOLVEX_EXECUTABLE="$RESOLVEX_EXECUTABLE" npm run test:installed
       - uses: actions/upload-artifact@v4
         with:
           name: resolvex-${{ matrix.artifact }}
@@ -56,7 +69,7 @@ jobs:
         with:
           path: release-files
           merge-multiple: true
-      - name: Publicar versão beta
+      - name: Publicar versão de testes
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.version }}
@@ -64,5 +77,5 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" release-files/* --clobber
           else
-            gh release create "$TAG" release-files/* --target "$GITHUB_SHA" --prerelease --title "Resolvex Music $TAG" --notes "Versão beta para testes. Desenvolvido por Willian Delboni."
+            gh release create "$TAG" release-files/* --target "$GITHUB_SHA" --title "Resolvex Music $TAG" --notes "Versão beta para testes. Desenvolvido por Willian Delboni."
           fi
