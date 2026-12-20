@@ -3,7 +3,7 @@ const path = require("node:path");
 
 (async () => {
   const errors = [];
-  const app = await electron.launch({ args: [path.resolve(__dirname, ".."), "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
+  const app = await electron.launch({ args: [path.resolve(__dirname, "..")] });
   try {
     const page = await app.firstWindow();
     page.on("pageerror", error => errors.push(error.message));
@@ -25,6 +25,19 @@ const path = require("node:path");
     if ((await page.locator("#currentTime").innerText()) === "00:00.000") throw new Error("Transporte não avançou");
     await page.locator("#stop").click();
 
+    await page.evaluate(() => {
+      navigator.mediaDevices.getUserMedia = async () => {
+        const audioContext = new AudioContext();
+        const destination = audioContext.createMediaStreamDestination();
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        gain.gain.value = 0.02;
+        oscillator.connect(gain).connect(destination);
+        oscillator.start();
+        window.__resolvexTestAudio = { audioContext, oscillator };
+        return destination.stream;
+      };
+    });
     await page.locator("#record").click();
     await page.waitForTimeout(250);
     if (!(await page.locator("#record").evaluate(element => element.classList.contains("active")))) throw new Error("Gravação não iniciou");
