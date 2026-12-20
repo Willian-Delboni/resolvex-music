@@ -6,6 +6,10 @@ Base funcional e visual do estúdio musical multiplataforma para Windows e macOS
 
 > Beta para testes. A reprodução, o metrônomo e a gravação já funcionam; separação por IA, NAM/IR e Tone Match ainda estão em desenvolvimento.
 
+## Baixar a versão beta
+
+Os instaladores verificados para Windows, macOS Apple Silicon e macOS Intel estão em [Releases](https://github.com/Willian-Delboni/resolvex-music/releases/latest). Esta beta ainda não possui assinatura digital: no Windows, o SmartScreen pode pedir **Mais informações**; no macOS, use botão direito → **Abrir** na primeira execução.
+
 ## Rodar agora
 
 Requer apenas Node.js 18 ou superior:

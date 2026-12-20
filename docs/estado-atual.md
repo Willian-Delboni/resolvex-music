@@ -15,15 +15,17 @@ Atualizado em 2026-12-20.
 - aplicativo Electron e instalador NSIS para Windows;
 - testes automatizados de interface, transporte, metrônomo e gravação;
 - teste de instalação limpa e reabertura do executável Windows;
-- workflow macOS/Windows para builds de release;
-- site público estático preparado para a Vercel.
+- workflow macOS/Windows com teste do aplicativo empacotado;
+- instaladores públicos para Windows x64, macOS Intel e macOS Apple Silicon;
+- release `v0.1.0-beta.1` publicada no GitHub;
+- site público implantado em `https://resolvex-music.vercel.app/`.
 
 ## Limites desta versão
 
 - a separação por IA ainda não executa um modelo real;
 - NAM e IR ainda não processam áudio;
 - edição de clipes e renderização final ainda não estão ligadas ao núcleo nativo;
-- a versão atual roda localmente no navegador/PWA; os instaladores nativos são a etapa seguinte.
+- os instaladores beta ainda não têm assinatura digital nem notarização da Apple.
 
 ## Próxima etapa recomendada
 
