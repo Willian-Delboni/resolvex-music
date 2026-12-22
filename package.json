@@ -29,6 +29,7 @@
     "files": [
       "index.html",
       "styles.css",
+      "enhancements.css",
       "app.js",
       "manifest.webmanifest",
       "service-worker.js",

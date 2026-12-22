@@ -1,6 +1,8 @@
-const { contextBridge } = require("electron");
+const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("resolvexDesktop", Object.freeze({
   platform: process.platform,
-  version: "0.1.0"
+  version: "0.1.0",
+  saveProject: payload => ipcRenderer.invoke("project:save", payload),
+  openProject: () => ipcRenderer.invoke("project:open")
 }));

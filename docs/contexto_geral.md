@@ -17,6 +17,9 @@ Fluxo principal: **importar → separar → escolher referência → preparar ti
 - gravar o instrumento do usuário e aproximar seu timbre ao do ídolo presente na música;
 - oferecer versões para Windows e macOS;
 - produto mais intuitivo e com identidade própria.
+- alcançar cobertura funcional completa de uma DAW profissional, usando o REAPER apenas como referência de escopo;
+- priorizar um host robusto de plugins VST3/CLAP/AU e plugins próprios de alta qualidade;
+- implementar por fases sem remover itens da matriz de paridade até que estejam funcionando e testados.
 
 ## Arquitetura-alvo
 
@@ -38,6 +41,7 @@ Fluxo principal: **importar → separar → escolher referência → preparar ti
 4. Arquivos e IA locais por padrão.
 5. Estados claros: analisando, separando, gravando, salvo e exportando.
 6. Ações críticas reversíveis por histórico.
+7. Modo Essencial por padrão e modo Pro completo, sem esconder capacidade profissional.
 
 ## Tone Match
 

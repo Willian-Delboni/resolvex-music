@@ -1,214 +1,46 @@
-const $ = (selector, root = document) => root.querySelector(selector);
-const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-
-const state = {
-  playing: false,
-  recording: false,
-  currentTime: 0,
-  duration: 222.18,
-  zoom: 1,
-  audio: null,
-  audioUrl: null,
-  audioContext: null,
-  metronomeTimer: null,
-  recorder: null,
-  recordingChunks: [],
-  tracks: [
-    { name: "Música original", kind: "REFERÊNCIA", color: "#7d67ff", icon: "♫", phase: 1.2 },
-    { name: "Voz", kind: "SEPARADO POR IA", color: "#ff5a9d", icon: "●", phase: 2.6 },
-    { name: "Guitarra", kind: "SEPARADO POR IA", color: "#29d5c9", icon: "ϟ", phase: 3.3 },
-    { name: "Baixo", kind: "SEPARADO POR IA", color: "#ff9d4d", icon: "⌁", phase: 4.5 },
-    { name: "Bateria", kind: "SEPARADO POR IA", color: "#a675ff", icon: "✣", phase: 5.4 }
-  ]
-};
-
-const toast = (message) => {
-  const el = $("#toast");
-  el.textContent = message;
-  el.classList.add("show");
-  clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => el.classList.remove("show"), 2800);
-};
-
-const formatTime = (value) => {
-  const mins = Math.floor(value / 60).toString().padStart(2, "0");
-  const secs = Math.floor(value % 60).toString().padStart(2, "0");
-  const ms = Math.floor((value % 1) * 1000).toString().padStart(3, "0");
-  return `${mins}:${secs}.${ms}`;
-};
-
-const drawWave = (canvas, color, phase = 1) => {
-  const ratio = window.devicePixelRatio || 1;
-  const width = canvas.clientWidth * ratio;
-  const height = canvas.clientHeight * ratio;
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  ctx.strokeStyle = color;
-  ctx.globalAlpha = .8;
-  ctx.lineWidth = ratio;
-  const middle = height / 2;
-  for (let x = 0; x < width; x += 2 * ratio) {
-    const envelope = .25 + .75 * Math.abs(Math.sin(x / (70 * ratio) + phase));
-    const noise = Math.sin(x / (3.9 * ratio) + phase) * Math.sin(x / (17 * ratio) + phase * 2);
-    const amp = Math.max(2 * ratio, Math.abs(noise) * middle * .75 * envelope);
-    ctx.beginPath();
-    ctx.moveTo(x, middle - amp);
-    ctx.lineTo(x, middle + amp);
-    ctx.stroke();
-  }
-};
-
-const renderRuler = () => {
-  $("#ruler").innerHTML = Array.from({ length: 12 }, (_, i) => `<span>${String(i * 20).padStart(2,"0")}:00</span>`).join("");
-};
-
-const renderTracks = () => {
-  const parent = $("#tracks");
-  parent.querySelectorAll(".track").forEach(el => el.remove());
-  state.tracks.forEach((track) => {
-    const row = document.createElement("div");
-    row.className = "track";
-    row.style.setProperty("--track-color", track.color);
-    row.innerHTML = `<div class="track-controls"><span class="track-icon">${track.icon}</span><span class="track-info"><strong>${track.name}</strong><small>${track.kind}</small></span><span class="track-buttons"><button title="Silenciar">M</button><button title="Solo">S</button></span><span class="track-meter"><i></i></span></div><div class="wave-lane"><div class="clip"><span class="clip-label">${track.name}</span><canvas></canvas></div></div>`;
-    parent.appendChild(row);
-    drawWave($("canvas", row), track.color, track.phase);
-    $$(".track-buttons button", row).forEach(button => button.addEventListener("click", () => button.classList.toggle("active")));
-  });
-};
-
-const updateTransport = () => {
-  $("#currentTime").textContent = formatTime(state.currentTime);
-  $("#duration").textContent = formatTime(state.duration);
-  const position = Math.min(1, state.currentTime / state.duration);
-  const tracksWidth = $("#tracks").clientWidth;
-  $("#playhead").style.left = `${178 + position * Math.max(0, tracksWidth - 178)}px`;
-  $("#playPause").textContent = state.playing ? "Ⅱ" : "▶";
-};
-
-const ensureContext = () => state.audioContext ||= new AudioContext();
-
-const metronomeTick = () => {
-  if (!$("#metronome").classList.contains("active") || !state.playing) return;
-  const context = ensureContext();
-  const osc = context.createOscillator();
-  const gain = context.createGain();
-  osc.frequency.value = 1046;
-  gain.gain.setValueAtTime(.08, context.currentTime);
-  gain.gain.exponentialRampToValueAtTime(.001, context.currentTime + .045);
-  osc.connect(gain).connect(context.destination);
-  osc.start(); osc.stop(context.currentTime + .05);
-};
-
-const scheduleMetronome = () => {
-  clearInterval(state.metronomeTimer);
-  const bpm = Math.max(40, Math.min(240, Number($("#bpm").value) || 96));
-  state.metronomeTimer = setInterval(metronomeTick, 60000 / bpm);
-};
-
-const play = async () => {
-  state.playing = !state.playing;
-  if (state.audio) {
-    if (state.playing) { state.audio.currentTime = state.currentTime; await state.audio.play(); }
-    else state.audio.pause();
-  }
-  if (state.playing) { state.lastFrame = performance.now(); scheduleMetronome(); requestAnimationFrame(loop); }
-  else clearInterval(state.metronomeTimer);
-  updateTransport();
-};
-
-const loop = (time) => {
-  if (!state.playing) return;
-  if (state.audio) state.currentTime = state.audio.currentTime;
-  else state.currentTime += (time - state.lastFrame) / 1000;
-  state.lastFrame = time;
-  if (state.currentTime >= state.duration) stop();
-  updateTransport();
-  requestAnimationFrame(loop);
-};
-
-const stop = () => {
-  state.playing = false;
-  state.currentTime = 0;
-  if (state.audio) { state.audio.pause(); state.audio.currentTime = 0; }
-  clearInterval(state.metronomeTimer);
-  updateTransport();
-};
-
-const modal = (title, text, items = [], action = "Entendi") => {
-  $("#modalContent").innerHTML = `<div class="modal-body"><p class="eyebrow">RESOLVEX MUSIC</p><h2>${title}</h2><p>${text}</p>${items.length ? `<div class="feature-list">${items.map(item => `<div><b>✓</b> ${item}</div>`).join("")}</div>` : ""}<button class="modal-action" value="ok">${action}</button></div>`;
-  $("#modal").showModal();
-};
-
-const importAudio = (file) => {
-  if (!file) return;
-  if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
-  state.audioUrl = URL.createObjectURL(file);
-  state.audio = new Audio(state.audioUrl);
-  state.audio.addEventListener("loadedmetadata", () => {
-    state.duration = state.audio.duration;
-    state.tracks[0].name = file.name.replace(/\.[^.]+$/, "");
-    renderTracks(); updateTransport();
-    toast("Música importada. Pronta para estudar e gravar.");
-  });
-};
-
-const toggleRecording = async () => {
-  if (state.recording) {
-    state.recorder?.stop();
-    state.recording = false;
-    $("#record").classList.remove("active");
-    $("#record").textContent = "●";
-    return;
-  }
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-    state.recordingChunks = [];
-    state.recorder = new MediaRecorder(stream);
-    state.recorder.ondataavailable = event => event.data.size && state.recordingChunks.push(event.data);
-    state.recorder.onstop = () => {
-      const blob = new Blob(state.recordingChunks, { type: state.recorder.mimeType });
-      const url = URL.createObjectURL(blob);
-      state.tracks.push({ name: `Gravação ${state.tracks.length - 4}`, kind: "SUA GRAVAÇÃO", color: "#38d996", icon: "●", phase: Math.random() * 8, audioUrl: url });
-      renderTracks();
-      stream.getTracks().forEach(track => track.stop());
-      toast("Gravação adicionada ao projeto.");
-    };
-    state.recorder.start();
-    state.recording = true;
-    $("#record").classList.add("active");
-    $("#record").textContent = "■";
-    toast("Gravando entrada limpa (DI)…");
-  } catch {
-    modal("Acesso à entrada de áudio", "Para gravar, permita o acesso ao microfone ou à sua interface de áudio nas configurações do sistema.");
-  }
-};
-
-$("#playPause").addEventListener("click", play);
-$("#stop").addEventListener("click", stop);
-$("#toStart").addEventListener("click", () => { state.currentTime = 0; if (state.audio) state.audio.currentTime = 0; updateTransport(); });
-$("#record").addEventListener("click", toggleRecording);
-$("#startRecording").addEventListener("click", toggleRecording);
-$("#importAudio").addEventListener("click", () => $("#audioFile").click());
-$("#audioFile").addEventListener("change", event => importAudio(event.target.files[0]));
-$("#metronome").addEventListener("click", (event) => { event.currentTarget.classList.toggle("active"); event.currentTarget.setAttribute("aria-pressed", event.currentTarget.classList.contains("active")); scheduleMetronome(); });
-$("#countIn").addEventListener("click", event => { event.currentTarget.classList.toggle("active"); toast(event.currentTarget.classList.contains("active") ? "Contagem de 1 compasso ativada." : "Contagem desativada."); });
-$("#bpm").addEventListener("change", scheduleMetronome);
-$("#zoomIn").addEventListener("click", () => { state.zoom = Math.min(2, state.zoom + .15); $(".tracks").style.width = `${state.zoom * 100}%`; toast(`Zoom ${Math.round(state.zoom * 100)}%`); });
-$("#zoomOut").addEventListener("click", () => { state.zoom = Math.max(1, state.zoom - .15); $(".tracks").style.width = `${state.zoom * 100}%`; toast(`Zoom ${Math.round(state.zoom * 100)}%`); });
-$("#addTrack").addEventListener("click", () => { state.tracks.push({ name:"Nova faixa", kind:"ÁUDIO", color:"#4e9cff", icon:"＋", phase:Math.random()*8 }); renderTracks(); toast("Nova faixa criada."); });
-$("#newProject").addEventListener("click", () => { stop(); $("#projectName").value = "Projeto sem título"; toast("Novo projeto criado."); });
-$("#projectName").addEventListener("change", event => { localStorage.setItem("resolvex-project-name", event.target.value); toast("Nome do projeto salvo."); });
-$("#audioSetup").addEventListener("click", () => modal("Configuração de áudio", "Na versão desktop, esta tela permitirá escolher driver ASIO/Core Audio, entrada, saída, buffer e taxa de amostragem.", ["Windows: ASIO e WASAPI", "macOS: Core Audio", "Monitoramento de baixa latência"]));
-$("#toneMatch").addEventListener("click", () => modal("Tone Match", "O fluxo de referência já está desenhado. O motor nativo analisará espectro, dinâmica e características do timbre isolado para sugerir uma combinação NAM + IR.", ["Escolha a faixa e o trecho do ídolo", "Grave sua entrada limpa", "Compare e ajuste a intensidade"], "Escolher referência"));
-$("#separateAction").addEventListener("click", () => modal("Separação inteligente", "O Resolvex preparará stems independentes localmente, preservando seus arquivos e permitindo mutar, solar e exportar cada instrumento.", ["Voz", "Bateria", "Baixo", "Guitarra", "Teclado e outros"], "Selecionar música"));
-$("#exportProject").addEventListener("click", () => modal("Exportar projeto", "Escolha o que será entregue quando o motor de renderização estiver conectado.", ["Mix completo em WAV/MP3", "Faixas separadas", "Gravação DI limpa", "Projeto editável"]));
-$("#undo").addEventListener("click", () => toast("Nada para desfazer."));
-$("#redo").addEventListener("click", () => toast("Nada para refazer."));
-$$('.nav-item').forEach(item => item.addEventListener('click', () => { $$('.nav-item').forEach(i=>i.classList.remove('active')); item.classList.add('active'); if(item.dataset.view !== 'studio') modal(item.textContent.trim(), 'Este módulo está previsto na arquitetura do Resolvex Music e será conectado ao núcleo nativo nas próximas etapas.'); }));
-$(".mobile-menu").addEventListener("click", () => $(".sidebar").classList.toggle("open"));
-
-window.addEventListener("resize", () => $$("canvas").forEach((canvas, index) => drawWave(canvas, state.tracks[index]?.color || "#7d67ff", state.tracks[index]?.phase || 1)));
-if (location.protocol.startsWith("http") && "serviceWorker" in navigator) navigator.serviceWorker.register("service-worker.js");
-$("#projectName").value = localStorage.getItem("resolvex-project-name") || "Minha sessão";
-renderRuler(); renderTracks(); updateTransport();
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const colors=["#7d67ff","#ff5a9d","#29d5c9","#ff9d4d","#a675ff","#38d996","#4e9cff"];
+const makeTrack=(name,kind="ÁUDIO",extra={})=>({id:crypto.randomUUID(),name,kind,color:colors[Math.floor(Math.random()*colors.length)],icon:"♫",phase:Math.random()*8,gain:1,pan:0,mute:false,solo:false,armed:false,audioUrl:null,...extra});
+const state={playing:false,recording:false,currentTime:0,duration:222.18,zoom:1,audioContext:null,metronomeTimer:null,recorder:null,recordingChunks:[],history:[],future:[],dirty:false,tracks:[
+  makeTrack("Música original","REFERÊNCIA",{color:colors[0],phase:1.2}),makeTrack("Voz","SEPARADO POR IA",{color:colors[1],icon:"●",phase:2.6}),makeTrack("Guitarra","SEPARADO POR IA",{color:colors[2],icon:"ϟ",phase:3.3}),makeTrack("Baixo","SEPARADO POR IA",{color:colors[3],icon:"⌁",phase:4.5}),makeTrack("Bateria","SEPARADO POR IA",{color:colors[4],icon:"✣",phase:5.4})]};
+const runtime=new Map();
+const toast=m=>{const e=$("#toast");e.textContent=m;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2800)};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const formatTime=v=>`${Math.floor(v/60).toString().padStart(2,"0")}:${Math.floor(v%60).toString().padStart(2,"0")}.${Math.floor((v%1)*1000).toString().padStart(3,"0")}`;
+const snap=()=>({tracks:state.tracks.map(t=>({...t})),duration:state.duration,projectName:$("#projectName").value,bpm:+$("#bpm").value,signature:$("#signature").value});
+const dirty=()=>{state.dirty=true;$(".saved").innerHTML="<b>•</b> Alterações não salvas"};
+const remember=()=>{state.history.push(snap());if(state.history.length>60)state.history.shift();state.future=[];dirty()};
+const drawWave=(canvas,color,phase=1)=>{const r=devicePixelRatio||1,w=canvas.clientWidth*r,h=canvas.clientHeight*r;canvas.width=w;canvas.height=h;const c=canvas.getContext("2d"),mid=h/2;c.strokeStyle=color;c.globalAlpha=.8;c.lineWidth=r;for(let x=0;x<w;x+=2*r){const env=.25+.75*Math.abs(Math.sin(x/(70*r)+phase)),noise=Math.sin(x/(3.9*r)+phase)*Math.sin(x/(17*r)+phase*2),amp=Math.max(2*r,Math.abs(noise)*mid*.75*env);c.beginPath();c.moveTo(x,mid-amp);c.lineTo(x,mid+amp);c.stroke()}};
+const hasSolo=()=>state.tracks.some(t=>t.solo), audible=t=>!t.mute&&(!hasSolo()||t.solo);
+const context=()=>state.audioContext||=(new AudioContext());
+const applyMix=t=>{const n=runtime.get(t.id);if(n){n.gain.gain.value=audible(t)?t.gain:0;n.pan.pan.value=t.pan}};
+const player=t=>{if(!t.audioUrl)return null;let n=runtime.get(t.id);if(n?.url===t.audioUrl)return n;if(n){n.audio.pause();n.source.disconnect()}const a=new Audio(t.audioUrl),source=context().createMediaElementSource(a),gain=context().createGain(),pan=context().createStereoPanner();source.connect(gain).connect(pan).connect(context().destination);n={audio:a,source,gain,pan,url:t.audioUrl};runtime.set(t.id,n);applyMix(t);a.addEventListener("loadedmetadata",()=>{state.duration=Math.max(state.duration,a.duration||0);updateTransport()});return n};
+const renderRuler=()=>$("#ruler").innerHTML=Array.from({length:12},(_,i)=>`<span>${String(i*20).padStart(2,"0")}:00</span>`).join("");
+const renderTracks=()=>{const p=$("#tracks");p.querySelectorAll(".track").forEach(e=>e.remove());state.tracks.forEach(t=>{const row=document.createElement("div");row.className=`track${t.armed?" armed":""}`;row.style.setProperty("--track-color",t.color);row.innerHTML=`<div class="track-controls"><span class="track-icon">${esc(t.icon)}</span><span class="track-info"><strong title="Duplo clique para renomear">${esc(t.name)}</strong><small>${esc(t.kind)}</small></span><span class="track-buttons"><button data-a="armed" class="${t.armed?"active":""}" title="Armar">R</button><button data-a="mute" class="${t.mute?"active":""}" title="Silenciar">M</button><button data-a="solo" class="${t.solo?"active":""}" title="Solo">S</button><button data-a="delete" title="Excluir">×</button></span><div class="track-mix"><label><span>VOL</span><input data-m="gain" type="range" min="0" max="1.5" step=".01" value="${t.gain}"></label><label><span>PAN</span><input data-m="pan" type="range" min="-1" max="1" step=".01" value="${t.pan}"></label></div><span class="track-meter"><i style="width:${audible(t)?Math.min(100,t.gain*65):0}%"></i></span></div><div class="wave-lane"><div class="clip${t.audioUrl?" has-audio":""}"><span class="clip-label">${esc(t.name)}</span><canvas></canvas></div></div>`;p.appendChild(row);drawWave($("canvas",row),t.color,t.phase);$(".track-info strong",row).ondblclick=()=>{const v=prompt("Nome da faixa:",t.name);if(v?.trim()){remember();t.name=v.trim();renderTracks()}};$$('[data-a]',row).forEach(b=>b.onclick=()=>trackAction(t,b.dataset.a));$$('[data-m]',row).forEach(i=>i.oninput=()=>{t[i.dataset.m]=+i.value;applyMix(t);dirty()});$(".wave-lane",row).onclick=e=>{const r=e.currentTarget.getBoundingClientRect();seek((e.clientX-r.left)/r.width*state.duration)};if(t.audioUrl)player(t)})};
+const trackAction=(t,a)=>{remember();if(a==="delete"){runtime.get(t.id)?.audio.pause();runtime.delete(t.id);state.tracks=state.tracks.filter(x=>x.id!==t.id)}else t[a]=!t[a];state.tracks.forEach(applyMix);renderTracks()};
+const seek=v=>{state.currentTime=Math.max(0,Math.min(state.duration,v));runtime.forEach(n=>{if(Number.isFinite(n.audio.duration))n.audio.currentTime=Math.min(state.currentTime,n.audio.duration)});updateTransport()};
+const updateTransport=()=>{$("#currentTime").textContent=formatTime(state.currentTime);$("#duration").textContent=formatTime(state.duration);$("#playhead").style.left=`${178+Math.min(1,state.currentTime/Math.max(.001,state.duration))*Math.max(0,$("#tracks").clientWidth-178)}px`;$("#playPause").textContent=state.playing?"Ⅱ":"▶"};
+const tick=()=>{if(!$("#metronome").classList.contains("active")||!state.playing)return;const c=context(),o=c.createOscillator(),g=c.createGain();o.frequency.value=1046;g.gain.setValueAtTime(.08,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.045);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.05)};
+const schedule=()=>{clearInterval(state.metronomeTimer);state.metronomeTimer=setInterval(tick,60000/Math.max(40,Math.min(240,+$("#bpm").value||96)))};
+const play=async()=>{state.playing=!state.playing;if(state.playing){await context().resume();await Promise.all(state.tracks.filter(t=>t.audioUrl&&audible(t)).map(async t=>{const n=player(t);n.audio.currentTime=Math.min(state.currentTime,n.audio.duration||state.currentTime);try{await n.audio.play()}catch{}}));state.lastFrame=performance.now();schedule();requestAnimationFrame(loop)}else{runtime.forEach(n=>n.audio.pause());clearInterval(state.metronomeTimer)}updateTransport()};
+const loop=time=>{if(!state.playing)return;const n=[...runtime.values()].find(n=>!n.audio.paused);state.currentTime=n?n.audio.currentTime:state.currentTime+(time-state.lastFrame)/1000;state.lastFrame=time;if(state.currentTime>=state.duration)return stop();updateTransport();requestAnimationFrame(loop)};
+const stop=()=>{state.playing=false;seek(0);runtime.forEach(n=>n.audio.pause());clearInterval(state.metronomeTimer)};
+const modal=(title,text,items=[],action="Entendi")=>{$("#modalContent").innerHTML=`<div class="modal-body"><p class="eyebrow">RESOLVEX MUSIC</p><h2>${title}</h2><p>${text}</p>${items.length?`<div class="feature-list">${items.map(i=>`<div><b>✓</b> ${i}</div>`).join("")}</div>`:""}<button class="modal-action" value="ok">${action}</button></div>`;$("#modal").showModal()};
+const dataUrl=file=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)});
+const importAudio=async file=>{if(!file)return;remember();const t=state.tracks[0]||makeTrack("Música");t.audioUrl=await dataUrl(file);t.name=file.name.replace(/\.[^.]+$/,"");t.kind="ÁUDIO IMPORTADO";if(!state.tracks.length)state.tracks.push(t);const n=player(t);n.audio.addEventListener("loadedmetadata",()=>{state.duration=n.audio.duration;renderTracks();updateTransport()},{once:true});renderTracks();toast("Música importada e adicionada ao projeto.")};
+const record=async()=>{if(state.recording){state.recorder?.stop();state.recording=false;$("#record").classList.remove("active");$("#record").textContent="●";return}try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});state.recordingChunks=[];state.recorder=new MediaRecorder(stream);state.recorder.ondataavailable=e=>e.data.size&&state.recordingChunks.push(e.data);state.recorder.onstop=async()=>{remember();const url=await dataUrl(new Blob(state.recordingChunks,{type:state.recorder.mimeType})),armed=state.tracks.find(t=>t.armed&&!t.audioUrl);if(armed){armed.audioUrl=url;armed.kind="SUA GRAVAÇÃO"}else state.tracks.push(makeTrack(`Gravação ${state.tracks.filter(t=>t.kind==="SUA GRAVAÇÃO").length+1}`,"SUA GRAVAÇÃO",{color:"#38d996",icon:"●",audioUrl:url}));renderTracks();stream.getTracks().forEach(t=>t.stop());toast("Gravação adicionada ao projeto.")};state.recorder.start();state.recording=true;$("#record").classList.add("active");$("#record").textContent="■";toast("Gravando entrada limpa (DI)…")}catch{modal("Acesso à entrada de áudio","Permita o acesso ao microfone ou à sua interface de áudio.")}};
+const restore=d=>{stop();runtime.clear();state.tracks=d.tracks.map(t=>makeTrack(t.name,t.kind,t));state.duration=d.duration||222.18;$("#projectName").value=d.projectName||"Projeto sem título";$("#bpm").value=d.bpm||96;$("#signature").value=d.signature||"4/4";renderTracks();updateTransport()};
+const undo=()=>{if(!state.history.length)return toast("Nada para desfazer.");state.future.push(snap());restore(state.history.pop());dirty()},redo=()=>{if(!state.future.length)return toast("Nada para refazer.");state.history.push(snap());restore(state.future.pop());dirty()};
+const project=()=>({format:"resolvex-music-project",version:1,savedAt:new Date().toISOString(),...snap()});
+const save=async()=>{const p=project(),contents=JSON.stringify(p);let yes=false;if(window.resolvexDesktop?.saveProject){const r=await window.resolvexDesktop.saveProject({name:p.projectName.replace(/[\\/:*?"<>|]/g,"-"),contents});yes=!r.canceled}else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([contents],{type:"application/json"}));a.download=`${p.projectName||"Projeto"}.resolvex`;a.click();URL.revokeObjectURL(a.href);yes=true}if(yes){state.dirty=false;$(".saved").innerHTML="<b>✓</b> Salvo localmente";toast("Projeto salvo com sucesso.")}};
+const load=contents=>{const d=JSON.parse(contents);if(d.format!=="resolvex-music-project"||!Array.isArray(d.tracks))throw Error();remember();restore(d);state.dirty=false;$(".saved").innerHTML="<b>✓</b> Projeto aberto";toast("Projeto aberto com sucesso.")};
+const open=async()=>{try{if(window.resolvexDesktop?.openProject){const r=await window.resolvexDesktop.openProject();if(!r.canceled)load(r.contents)}else $("#projectFile").click()}catch{modal("Projeto inválido","Selecione um arquivo .resolvex criado pelo aplicativo.")}};
+$("#playPause").onclick=play;$("#stop").onclick=stop;$("#toStart").onclick=()=>seek(0);$("#record").onclick=record;$("#startRecording").onclick=record;$("#importAudio").onclick=()=>$("#audioFile").click();$("#audioFile").onchange=e=>importAudio(e.target.files[0]);
+$("#saveProject").onclick=save;$("#openProject").onclick=open;$("#projectFile").onchange=async e=>{try{load(await e.target.files[0].text())}catch{modal("Projeto inválido","O arquivo selecionado não é compatível.")}e.target.value=""};
+$("#metronome").onclick=e=>{e.currentTarget.classList.toggle("active");e.currentTarget.setAttribute("aria-pressed",e.currentTarget.classList.contains("active"));schedule()};$("#countIn").onclick=e=>{e.currentTarget.classList.toggle("active");toast(e.currentTarget.classList.contains("active")?"Contagem ativada.":"Contagem desativada.")};$("#bpm").onchange=()=>{schedule();dirty()};$("#signature").onchange=dirty;
+$("#zoomIn").onclick=()=>{state.zoom=Math.min(2,state.zoom+.15);$(".tracks").style.width=`${state.zoom*100}%`;toast(`Zoom ${Math.round(state.zoom*100)}%`)};$("#zoomOut").onclick=()=>{state.zoom=Math.max(1,state.zoom-.15);$(".tracks").style.width=`${state.zoom*100}%`;toast(`Zoom ${Math.round(state.zoom*100)}%`)};
+$("#addTrack").onclick=()=>{remember();state.tracks.push(makeTrack("Nova faixa"));renderTracks();toast("Nova faixa criada.")};$("#newProject").onclick=()=>{if(state.dirty&&!confirm("Descartar alterações não salvas?"))return;remember();restore({tracks:[makeTrack("Faixa 1")],projectName:"Projeto sem título"});toast("Novo projeto criado.")};$("#projectName").onchange=e=>{localStorage.setItem("resolvex-project-name",e.target.value);dirty()};
+$("#audioSetup").onclick=()=>modal("Configuração de áudio","O núcleo profissional terá ASIO/WASAPI/Core Audio, buffer, taxa de amostragem e monitoramento.",["Windows: ASIO e WASAPI","macOS: Core Audio","Baixa latência"]);$("#toneMatch").onclick=()=>modal("Tone Match","Módulo planejado para analisar referência e sugerir uma cadeia NAM + IR.");$("#separateAction").onclick=()=>modal("Separação inteligente","O motor de stems será integrado ao núcleo nativo.",["Voz","Bateria","Baixo","Guitarra e outros"]);$("#exportProject").onclick=()=>modal("Renderização profissional","Mix WAV/MP3 e stems entram no próximo núcleo. O projeto editável já pode ser salvo.");$("#undo").onclick=undo;$("#redo").onclick=redo;
+$$('.nav-item').forEach(i=>i.onclick=()=>{$$('.nav-item').forEach(x=>x.classList.remove('active'));i.classList.add('active');if(i.dataset.view!=="studio")modal(i.textContent.trim(),"Módulo previsto no plano da DAW.")});$(".mobile-menu").onclick=()=>$(".sidebar").classList.toggle("open");
+addEventListener("resize",()=>$$('canvas').forEach((c,i)=>drawWave(c,state.tracks[i]?.color||colors[0],state.tracks[i]?.phase||1)));addEventListener("keydown",e=>{if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName))return;if(e.code==="Space"){e.preventDefault();play()}else if(e.key.toLowerCase()==="r"&&!e.ctrlKey&&!e.metaKey)record();else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();save()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="o"){e.preventDefault();open()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?redo():undo()}});
+if(location.protocol.startsWith("http")&&"serviceWorker" in navigator)navigator.serviceWorker.register("service-worker.js");$("#projectName").value=localStorage.getItem("resolvex-project-name")||"Minha sessão";renderRuler();renderTracks();updateTransport();

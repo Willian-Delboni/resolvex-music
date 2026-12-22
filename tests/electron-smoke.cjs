@@ -17,6 +17,13 @@ const path = require("node:path");
     await page.locator("#addTrack").click();
     if ((await page.locator(".track").count()) !== 6) throw new Error("Criação de faixa falhou");
 
+    const lastTrack = page.locator(".track").last();
+    await lastTrack.locator('[data-a="mute"]').click();
+    if (!(await lastTrack.locator('[data-a="mute"]').evaluate(element => element.classList.contains("active")))) throw new Error("Mute da faixa falhou");
+    await lastTrack.locator('[data-m="gain"]').fill("0.75");
+    await page.locator("#undo").click();
+    if ((await page.locator(".track").count()) !== 6) throw new Error("Histórico de desfazer corrompeu a sessão");
+
     await page.locator("#metronome").click();
     if (await page.locator("#metronome").getAttribute("aria-pressed") !== "false") throw new Error("Metrônomo não alternou");
 
@@ -46,7 +53,7 @@ const path = require("node:path");
     if ((await page.locator(".track").count()) !== 7) throw new Error("Faixa gravada não foi criada");
 
     if (errors.length) throw new Error(`Erros na página: ${errors.join(" | ")}`);
-    console.log("Electron smoke test aprovado: janela, faixas, metrônomo, transporte e gravação.");
+    console.log("Electron smoke test aprovado: janela, faixas, mixer, histórico, metrônomo, transporte e gravação.");
   } finally {
     await app.close();
   }

@@ -19,14 +19,20 @@ Atualizado em 2026-12-20.
 - instaladores públicos para Windows x64, macOS Intel e macOS Apple Silicon;
 - release `v0.1.0-beta.1` publicada no GitHub;
 - site público implantado em `https://resolvex-music.vercel.app/`.
+- auditoria funcional do REAPER 7.80 e matriz de paridade documentadas;
+- reprodução multifaixa com mixer por faixa (volume, panorama, mute e solo);
+- armamento e exclusão de faixas, seek pela timeline e atalhos principais;
+- histórico real de desfazer/refazer;
+- salvamento e abertura de projeto `.resolvex`, incluindo áudio incorporado;
+- teste automatizado ampliado para mixer e histórico.
 
 ## Limites desta versão
 
 - a separação por IA ainda não executa um modelo real;
 - NAM e IR ainda não processam áudio;
-- edição de clipes e renderização final ainda não estão ligadas ao núcleo nativo;
+- edição avançada de clipes, host de plugins e renderização final ainda não estão ligados ao núcleo nativo;
 - os instaladores beta ainda não têm assinatura digital nem notarização da Apple.
 
 ## Próxima etapa recomendada
 
-Criar o esqueleto C++/JUCE, conectar dispositivos de áudio, implementar projeto/salvamento e integrar primeiro a convolução de IR. Depois entram NAM, separação por IA, detecção de BPM e Tone Match.
+Criar o esqueleto C++/JUCE e conectar dispositivos ASIO/WASAPI/Core Audio. Em seguida implementar o host VST3/CLAP/AU com scanner isolado e integrar a convolução de IR. Depois entram NAM, edição profissional, MIDI, separação por IA, detecção de BPM e Tone Match.
