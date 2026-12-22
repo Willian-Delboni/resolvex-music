@@ -10,7 +10,7 @@ Base funcional e visual do estúdio musical multiplataforma para Windows e macOS
 
 ## Baixar a versão beta
 
-Os instaladores verificados para Windows, macOS Apple Silicon e macOS Intel estão em [Releases](https://github.com/Willian-Delboni/resolvex-music/releases/latest). Esta beta ainda não possui assinatura digital: no Windows, o SmartScreen pode pedir **Mais informações**; no macOS, use botão direito → **Abrir** na primeira execução.
+O instalador beta validado para Windows está em [Releases](https://github.com/Willian-Delboni/resolvex-music/releases/latest). A versão macOS Universal permanece em validação e só será anunciada depois de passar por toda a CI. A beta ainda não possui assinatura digital; no Windows, o SmartScreen pode pedir **Mais informações**.
 
 ## Rodar agora
 
@@ -34,12 +34,13 @@ No Windows, também é possível dar dois cliques em `iniciar-windows.cmd`. No m
 - mute/solo visual, criação de faixa e nome do projeto persistente;
 - fluxos desenhados para separação por IA, Tone Match, configuração e exportação.
 
-## Próximo núcleo nativo
+## Núcleo nativo em desenvolvimento
 
-Para baixa latência e distribuição profissional, a interface será ligada a um núcleo C++/JUCE compartilhado entre Windows e macOS:
+O aplicativo já possui um núcleo próprio em C++20 conectado à interface por IPC. A evolução planejada inclui:
 
-- Windows: ASIO/WASAPI e instalador assinado;
+- Windows: streaming WASAPI de baixa latência e suporte ASIO futuro;
 - macOS: Core Audio, app universal e notarização;
+- host isolado para VST3/CLAP e Audio Units no macOS;
 - Demucs/MDX para stems locais;
 - NeuralAmpModelerCore e convolução de IR;
 - FFmpeg/libsndfile para importação e renderização;
@@ -47,6 +48,6 @@ Para baixa latência e distribuição profissional, a interface será ligada a u
 
 ## Builds
 
-O fluxo `.github/workflows/release.yml` testa o aplicativo no Windows e no macOS antes de gerar e publicar os instaladores beta. O instalador Windows local também é instalado e reaberto por um teste automatizado antes da entrega.
+O fluxo `.github/workflows/release.yml` compila o núcleo, testa o aplicativo e gera pacotes no Windows e no macOS. A publicação só ocorre quando o fluxo é iniciado manualmente e as duas plataformas são aprovadas. O aplicativo Windows empacotado também é aberto por um teste automatizado antes da entrega.
 
 Detalhes em `docs/contexto_geral.md` e `docs/estado-atual.md`.

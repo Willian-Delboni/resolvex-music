@@ -1,6 +1,6 @@
 # Resolvex Music — estado atual
 
-Atualizado em 2026-12-20.
+Atualizado em 2026-12-22.
 
 ## Entregue
 
@@ -16,7 +16,7 @@ Atualizado em 2026-12-20.
 - testes automatizados de interface, transporte, metrônomo e gravação;
 - teste de instalação limpa e reabertura do executável Windows;
 - workflow macOS/Windows com teste do aplicativo empacotado;
-- instaladores públicos para Windows x64, macOS Intel e macOS Apple Silicon;
+- instalador beta público para Windows x64;
 - release `v0.1.0-beta.1` publicada no GitHub;
 - site público implantado em `https://resolvex-music.vercel.app/`.
 - auditoria funcional do REAPER 7.80 e matriz de paridade documentadas;
@@ -39,6 +39,8 @@ Atualizado em 2026-12-20.
 - sondagem real do dispositivo padrão: taxa de amostragem, canais, buffer e latência estimada;
 - tela de configuração conectada aos dados nativos do WASAPI/Core Audio;
 - testes automatizados cobrem a abertura da configuração nativa de áudio.
+- CI do Windows aprovou compilação e testes nativos, aplicação Electron e geração do instalador;
+- CI do macOS fixada em executor Intel explícito, mantendo a geração Universal (Intel + Apple Silicon), após o GitHub retirar a configuração automática anterior.
 
 ## Limites desta versão
 
@@ -46,6 +48,7 @@ Atualizado em 2026-12-20.
 - NAM e IR ainda não processam áudio;
 - edição avançada de clipes, carregamento/processamento de plugins e renderização final ainda não estão ligados ao núcleo nativo;
 - os instaladores beta ainda não têm assinatura digital nem notarização da Apple.
+- o pacote macOS ainda depende da aprovação completa na CI antes de ser divulgado para testes.
 
 ## Próxima etapa recomendada
 
