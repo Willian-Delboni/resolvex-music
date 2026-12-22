@@ -40,7 +40,8 @@ Atualizado em 2026-12-22.
 - tela de configuração conectada aos dados nativos do WASAPI/Core Audio;
 - testes automatizados cobrem a abertura da configuração nativa de áudio.
 - CI do Windows aprovou compilação e testes nativos, aplicação Electron e geração do instalador;
-- CI do macOS fixada em executor Intel explícito, mantendo a geração Universal (Intel + Apple Silicon), após o GitHub retirar a configuração automática anterior.
+- CI do macOS fixada em executor Intel explícito, mantendo a geração Universal (Intel + Apple Silicon), após o GitHub retirar a configuração automática anterior;
+- validação oficial aprovada em Windows e macOS: núcleo, testes Electron, geração dos pacotes, abertura do aplicativo empacotado e envio dos artefatos;
 - buffer circular SPSC em C++20 para o futuro callback de tempo real, sem bloqueios nem alocações durante leitura/escrita;
 - cinco testes do buffer cobrem capacidade, falta de dados, retorno circular e limpeza, somados aos quatro testes DSP.
 
@@ -49,8 +50,8 @@ Atualizado em 2026-12-22.
 - a separação por IA ainda não executa um modelo real;
 - NAM e IR ainda não processam áudio;
 - edição avançada de clipes, carregamento/processamento de plugins e renderização final ainda não estão ligados ao núcleo nativo;
-- os instaladores beta ainda não têm assinatura digital nem notarização da Apple.
-- o pacote macOS ainda depende da aprovação completa na CI antes de ser divulgado para testes.
+- os instaladores beta ainda não têm assinatura digital nem notarização da Apple;
+- os pacotes macOS aprovados na CI ainda não foram publicados em uma nova release, pois o callback de áudio em tempo real continua em desenvolvimento.
 
 ## Próxima etapa recomendada
 

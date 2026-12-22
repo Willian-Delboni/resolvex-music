@@ -10,7 +10,7 @@ Base funcional e visual do estúdio musical multiplataforma para Windows e macOS
 
 ## Baixar a versão beta
 
-O instalador beta validado para Windows está em [Releases](https://github.com/Willian-Delboni/resolvex-music/releases/latest). A versão macOS Universal permanece em validação e só será anunciada depois de passar por toda a CI. A beta ainda não possui assinatura digital; no Windows, o SmartScreen pode pedir **Mais informações**.
+O instalador beta publicado para Windows está em [Releases](https://github.com/Willian-Delboni/resolvex-music/releases/latest). Os novos pacotes macOS Intel e Apple Silicon já passaram pela CI, mas serão publicados em uma próxima beta após a conclusão de mais etapas do núcleo de áudio. A beta ainda não possui assinatura digital; no Windows, o SmartScreen pode pedir **Mais informações**.
 
 ## Rodar agora
 
