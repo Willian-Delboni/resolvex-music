@@ -1,0 +1,27 @@
+cmake_minimum_required(VERSION 3.25)
+project(ResolvexAudioEngine VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(resolvex_audio STATIC src/audio_engine.cpp)
+target_include_directories(resolvex_audio PUBLIC include)
+target_compile_options(resolvex_audio PRIVATE $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>)
+
+add_executable(resolvex-audio-engine src/engine_main.cpp)
+target_link_libraries(resolvex-audio-engine PRIVATE resolvex_audio)
+
+enable_testing()
+add_executable(resolvex-audio-tests tests/audio_engine_tests.cpp)
+target_link_libraries(resolvex-audio-tests PRIVATE resolvex_audio)
+if(WIN32 AND MINGW)
+    get_filename_component(RESOLVEX_TOOLCHAIN_BIN "${CMAKE_CXX_COMPILER}" DIRECTORY)
+    foreach(runtime_dll libstdc++-6.dll libgcc_s_seh-1.dll libwinpthread-1.dll)
+        if(EXISTS "${RESOLVEX_TOOLCHAIN_BIN}/${runtime_dll}")
+            add_custom_command(TARGET resolvex-audio-engine POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different "${RESOLVEX_TOOLCHAIN_BIN}/${runtime_dll}" $<TARGET_FILE_DIR:resolvex-audio-engine>)
+            add_custom_command(TARGET resolvex-audio-tests POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different "${RESOLVEX_TOOLCHAIN_BIN}/${runtime_dll}" $<TARGET_FILE_DIR:resolvex-audio-tests>)
+        endif()
+    endforeach()
+endif()
+add_test(NAME audio-engine-tests COMMAND resolvex-audio-tests)

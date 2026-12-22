@@ -32,3 +32,7 @@ Timeout, lista de bloqueio, quarentena e último plugin carregado permitirão re
 ## Condição de conclusão
 
 “Suporte a plugins” só será considerado entregue quando um teste reproduzível carregar um VST3/CLAP real, processar buffers, restaurar estado, compensar latência e sobreviver à falha de um plugin isolado. A simples descoberta de arquivos não conta como host concluído.
+
+## Marco compilado
+
+Em 2026-12-20, o primeiro `Resolvex Audio Engine 0.1.0` foi compilado no Windows com C++20/Clang. O motor já executa mixagem offline, ganho, panorama equal-power, mute e solo. Quatro testes DSP passaram. Ainda não há dispositivo WASAPI nem carregamento de plugins neste marco.

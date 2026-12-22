@@ -27,6 +27,10 @@ Atualizado em 2026-12-20.
 - teste automatizado ampliado para mixer e histórico.
 - central de plugins com descoberta segura de VST3/CLAP no Windows e VST3/CLAP/AU no macOS;
 - scanner inicial apenas cataloga arquivos e nunca executa o plugin durante esta fase.
+- toolchain CMake + LLVM/MinGW UCRT instalada para desenvolvimento nativo;
+- primeiro núcleo C++20 compilável em `native/`, independente da interface Electron;
+- mixagem DSP offline com ganho, panorama equal-power, mute e solo;
+- quatro testes nativos de DSP aprovados e executável do motor validado no Windows.
 
 ## Limites desta versão
 
@@ -37,4 +41,4 @@ Atualizado em 2026-12-20.
 
 ## Próxima etapa recomendada
 
-Criar o núcleo C++20 proprietário com WASAPI/Core Audio e processos isolados. Em seguida implementar o host com VST3 SDK 3.8+ e CLAP (MIT), além de AU no macOS, e integrar a convolução de IR. Depois entram NAM, edição profissional, MIDI, separação por IA, detecção de BPM e Tone Match.
+Conectar o núcleo C++20 ao WASAPI e à interface Electron por IPC. Em seguida implementar processos isolados e o host com VST3 SDK 3.8+ e CLAP (MIT), além de AU no macOS, e integrar a convolução de IR. Depois entram NAM, edição profissional, MIDI, separação por IA, detecção de BPM e Tone Match.

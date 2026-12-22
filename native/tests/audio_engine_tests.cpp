@@ -1,0 +1,37 @@
+#include "resolvex/audio_engine.hpp"
+
+#include <cmath>
+#include <iostream>
+#include <vector>
+
+namespace {
+bool near(const float a, const float b) { return std::abs(a - b) < 0.0001F; }
+int fail(const char* message) { std::cerr << message << '\n'; return 1; }
+}
+
+int main() {
+    const resolvex::AudioEngine engine;
+    const std::vector<float> signal { 1.0F, 0.5F, -1.0F };
+
+    std::vector<resolvex::TrackInput> center { { {}, signal } };
+    const auto centered = engine.process(center, signal.size());
+    if (!near(centered.left[0], 0.7071067F) || !near(centered.right[0], 0.7071067F)) return fail("equal-power pan central falhou");
+
+    std::vector<resolvex::TrackInput> right { { { 0.5F, 1.0F, false, false }, signal } };
+    const auto panned = engine.process(right, signal.size());
+    if (!near(panned.left[0], 0.0F) || !near(panned.right[0], 0.5F)) return fail("panorama direito falhou");
+
+    std::vector<resolvex::TrackInput> solo {
+        { { 1.0F, 0.0F, false, false }, signal },
+        { { 1.0F, 0.0F, false, true }, signal }
+    };
+    const auto soloed = engine.process(solo, signal.size());
+    if (!near(soloed.left[0], 0.7071067F)) return fail("lógica de solo falhou");
+
+    solo[1].state.mute = true;
+    const auto muted = engine.process(solo, signal.size());
+    if (!near(muted.left[0], 0.0F) || !near(muted.right[0], 0.0F)) return fail("mute prioritário falhou");
+
+    std::cout << "Resolvex Audio Engine: 4 testes DSP aprovados.\n";
+    return 0;
+}
