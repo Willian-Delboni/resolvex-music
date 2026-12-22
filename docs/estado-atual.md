@@ -43,7 +43,9 @@ Atualizado em 2026-12-22.
 - CI do macOS fixada em executor Intel explícito, mantendo a geração Universal (Intel + Apple Silicon), após o GitHub retirar a configuração automática anterior;
 - validação oficial aprovada em Windows e macOS: núcleo, testes Electron, geração dos pacotes, abertura do aplicativo empacotado e envio dos artefatos;
 - buffer circular SPSC em C++20 para o futuro callback de tempo real, sem bloqueios nem alocações durante leitura/escrita;
-- cinco testes do buffer cobrem capacidade, falta de dados, retorno circular e limpeza, somados aos quatro testes DSP.
+- cinco testes do buffer cobrem capacidade, falta de dados, retorno circular e limpeza, somados aos quatro testes DSP;
+- ponte de callback em tempo real com silêncio de proteção e telemetria atômica de underruns, overruns e quadros descartados;
+- treze verificações nativas aprovadas localmente: quatro DSP, cinco do buffer e quatro do callback.
 
 ## Limites desta versão
 
@@ -55,4 +57,4 @@ Atualizado em 2026-12-22.
 
 ## Próxima etapa recomendada
 
-Conectar o buffer de tempo real ao callback de baixa latência em WASAPI/Core Audio e medir underruns/overruns. Em seguida criar processos isolados e o host com VST3 SDK 3.8+ e CLAP (MIT), além de AU no macOS, e integrar a convolução de IR. Depois entram NAM, edição profissional, MIDI, separação por IA, detecção de BPM e Tone Match.
+Conectar a ponte de tempo real aos callbacks físicos de baixa latência em WASAPI/Core Audio. Em seguida criar processos isolados e o host com VST3 SDK 3.8+ e CLAP (MIT), além de AU no macOS, e integrar a convolução de IR. Depois entram NAM, edição profissional, MIDI, separação por IA, detecção de BPM e Tone Match.

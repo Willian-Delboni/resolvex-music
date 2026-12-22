@@ -16,6 +16,7 @@ Fluxo principal: **importar → separar → escolher referência → preparar ti
 - carregar IRs e modelos NAM do usuário;
 - gravar o instrumento do usuário e aproximar seu timbre ao do ídolo presente na música;
 - oferecer versões para Windows e macOS;
+- manter a hospedagem e o download públicos atuais sem alterações durante o desenvolvimento; atualizar a Vercel e a release somente depois da conclusão e da validação integral do software;
 - produto mais intuitivo e com identidade própria.
 - alcançar cobertura funcional completa de uma DAW profissional, usando o REAPER apenas como referência de escopo;
 - priorizar um host robusto de plugins VST3/CLAP/AU e plugins próprios de alta qualidade;

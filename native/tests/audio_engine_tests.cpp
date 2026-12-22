@@ -1,6 +1,7 @@
 #include "resolvex/audio_engine.hpp"
 #include "resolvex/audio_devices.hpp"
 #include "resolvex/audio_ring_buffer.hpp"
+#include "resolvex/realtime_audio_pump.hpp"
 
 #include <cmath>
 #include <iostream>
@@ -52,6 +53,17 @@ int main() {
     ring.clear();
     if (ring.availableToRead() != 0 || ring.availableToWrite() != 3) return fail("limpeza do buffer circular falhou");
 
-    std::cout << "Resolvex Audio Engine: 4 testes DSP e 5 testes de streaming aprovados; backend " << deviceService.backendName() << "; " << devices.size() << " dispositivos ativos; probe " << (probe.available ? "aprovado" : "indisponível") << ".\n";
+    resolvex::RealtimeAudioPump pump { 2, 2 };
+    const std::vector<float> pumpInput { 0.1F, 0.2F, 0.3F, 0.4F, 0.5F, 0.6F };
+    if (pump.push(pumpInput) != 2) return fail("controle de overrun falhou");
+    std::vector<float> pumpOutput(6, -1.0F);
+    if (pump.render(pumpOutput) != 2 || !near(pumpOutput[0], 0.1F) || !near(pumpOutput[3], 0.4F) || !near(pumpOutput[4], 0.0F) || !near(pumpOutput[5], 0.0F)) return fail("callback com silêncio de proteção falhou");
+    const auto pumpStats = pump.stats();
+    if (pumpStats.callbackCount != 1 || pumpStats.renderedFrames != 3 || pumpStats.underrunCount != 1 || pumpStats.underrunFrames != 1 || pumpStats.overrunCount != 1 || pumpStats.droppedFrames != 1) return fail("telemetria do callback falhou");
+    pump.reset();
+    const auto resetStats = pump.stats();
+    if (resetStats.callbackCount != 0 || resetStats.underrunCount != 0 || resetStats.overrunCount != 0) return fail("reset da telemetria falhou");
+
+    std::cout << "Resolvex Audio Engine: 4 testes DSP, 5 do buffer e 4 do callback aprovados; backend " << deviceService.backendName() << "; " << devices.size() << " dispositivos ativos; probe " << (probe.available ? "aprovado" : "indisponível") << ".\n";
     return 0;
 }
