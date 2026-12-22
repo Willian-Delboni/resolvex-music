@@ -41,6 +41,8 @@ Atualizado em 2026-12-22.
 - testes automatizados cobrem a abertura da configuração nativa de áudio.
 - CI do Windows aprovou compilação e testes nativos, aplicação Electron e geração do instalador;
 - CI do macOS fixada em executor Intel explícito, mantendo a geração Universal (Intel + Apple Silicon), após o GitHub retirar a configuração automática anterior.
+- buffer circular SPSC em C++20 para o futuro callback de tempo real, sem bloqueios nem alocações durante leitura/escrita;
+- cinco testes do buffer cobrem capacidade, falta de dados, retorno circular e limpeza, somados aos quatro testes DSP.
 
 ## Limites desta versão
 
@@ -52,4 +54,4 @@ Atualizado em 2026-12-22.
 
 ## Próxima etapa recomendada
 
-Implementar streaming contínuo e callback de baixa latência em WASAPI/Core Audio. Em seguida criar processos isolados e o host com VST3 SDK 3.8+ e CLAP (MIT), além de AU no macOS, e integrar a convolução de IR. Depois entram NAM, edição profissional, MIDI, separação por IA, detecção de BPM e Tone Match.
+Conectar o buffer de tempo real ao callback de baixa latência em WASAPI/Core Audio e medir underruns/overruns. Em seguida criar processos isolados e o host com VST3 SDK 3.8+ e CLAP (MIT), além de AU no macOS, e integrar a convolução de IR. Depois entram NAM, edição profissional, MIDI, separação por IA, detecção de BPM e Tone Match.

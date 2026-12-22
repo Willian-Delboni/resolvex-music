@@ -1,5 +1,6 @@
 #include "resolvex/audio_engine.hpp"
 #include "resolvex/audio_devices.hpp"
+#include "resolvex/audio_ring_buffer.hpp"
 
 #include <cmath>
 #include <iostream>
@@ -38,6 +39,19 @@ int main() {
     const auto muted = engine.process(solo, signal.size());
     if (!near(muted.left[0], 0.0F) || !near(muted.right[0], 0.0F)) return fail("mute prioritário falhou");
 
-    std::cout << "Resolvex Audio Engine: 4 testes DSP aprovados; backend " << deviceService.backendName() << "; " << devices.size() << " dispositivos ativos; probe " << (probe.available ? "aprovado" : "indisponível") << ".\n";
+    resolvex::AudioRingBuffer ring { 3, 2 };
+    const std::vector<float> firstWrite { 1.0F, 2.0F, 3.0F, 4.0F };
+    if (ring.write(firstWrite) != 2 || ring.availableToRead() != 2 || ring.availableToWrite() != 1) return fail("escrita no buffer circular falhou");
+    std::vector<float> firstRead(2, 0.0F);
+    if (ring.read(firstRead) != 1 || !near(firstRead[0], 1.0F) || !near(firstRead[1], 2.0F)) return fail("leitura do buffer circular falhou");
+    const std::vector<float> wrappedWrite { 5.0F, 6.0F, 7.0F, 8.0F, 9.0F, 10.0F };
+    if (ring.write(wrappedWrite) != 2 || ring.availableToRead() != 3) return fail("limite do buffer circular falhou");
+    std::vector<float> wrappedRead(8, -1.0F);
+    if (ring.read(wrappedRead) != 3 || !near(wrappedRead[0], 3.0F) || !near(wrappedRead[2], 5.0F) || !near(wrappedRead[4], 7.0F)) return fail("retorno circular falhou");
+    ring.write(firstWrite);
+    ring.clear();
+    if (ring.availableToRead() != 0 || ring.availableToWrite() != 3) return fail("limpeza do buffer circular falhou");
+
+    std::cout << "Resolvex Audio Engine: 4 testes DSP e 5 testes de streaming aprovados; backend " << deviceService.backendName() << "; " << devices.size() << " dispositivos ativos; probe " << (probe.available ? "aprovado" : "indisponível") << ".\n";
     return 0;
 }

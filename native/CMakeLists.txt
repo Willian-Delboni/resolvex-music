@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_library(resolvex_audio STATIC src/audio_engine.cpp src/audio_devices.cpp)
+add_library(resolvex_audio STATIC src/audio_engine.cpp src/audio_devices.cpp src/audio_ring_buffer.cpp)
 target_include_directories(resolvex_audio PUBLIC include)
 target_compile_options(resolvex_audio PRIVATE $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Werror>)
 if(WIN32)
