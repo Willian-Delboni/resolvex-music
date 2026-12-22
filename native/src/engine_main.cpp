@@ -1,9 +1,39 @@
 #include "resolvex/audio_engine.hpp"
+#include "resolvex/audio_devices.hpp"
 
 #include <iostream>
+#include <string_view>
 
-int main() {
+namespace {
+std::string jsonEscape(const std::string& value) {
+    std::string output;
+    for (const char character : value) {
+        if (character == '\\' || character == '"') output.push_back('\\');
+        output.push_back(character);
+    }
+    return output;
+}
+}
+
+int main(const int argc, const char* const* argv) {
     const resolvex::AudioEngine engine;
-    std::cout << R"({"engine":"Resolvex Audio Engine","version":"0.1.0","status":"ready","audio":"offline-mixer"})" << '\n';
+    const std::string_view command = argc == 1 ? "--health" : argv[1];
+    if (command == "--devices") {
+        const resolvex::AudioDeviceService service;
+        const auto devices = service.listActiveDevices();
+        std::cout << "{\"backend\":\"" << service.backendName() << "\",\"devices\":[";
+        for (std::size_t index = 0; index < devices.size(); ++index) {
+            if (index != 0) std::cout << ',';
+            const auto& device = devices[index];
+            std::cout << "{\"id\":\"" << jsonEscape(device.id) << "\",\"name\":\"" << jsonEscape(device.name) << "\",\"direction\":\"" << device.direction << "\"}";
+        }
+        std::cout << "]}\n";
+        return 0;
+    }
+    if (command != "--health") {
+        std::cerr << "comando desconhecido\n";
+        return 2;
+    }
+    std::cout << R"({"engine":"Resolvex Audio Engine","version":"0.1.0","status":"ready","audio":"offline-mixer","protocol":1})" << '\n';
     return 0;
 }

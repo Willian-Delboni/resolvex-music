@@ -37,6 +37,13 @@
       "electron-main.cjs",
       "electron-preload.cjs"
     ],
+    "extraResources": [
+      {
+        "from": "native/build",
+        "to": "native",
+        "filter": ["resolvex-audio-engine*", "*.dll"]
+      }
+    ],
     "win": {
       "target": [
         {

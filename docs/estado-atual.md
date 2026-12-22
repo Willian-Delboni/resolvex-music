@@ -31,6 +31,11 @@ Atualizado em 2026-12-20.
 - primeiro núcleo C++20 compilável em `native/`, independente da interface Electron;
 - mixagem DSP offline com ganho, panorama equal-power, mute e solo;
 - quatro testes nativos de DSP aprovados e executável do motor validado no Windows.
+- ponte IPC entre Electron e o motor C++ com protocolo versionado e diagnóstico de saúde;
+- descoberta nativa de entradas e saídas: WASAPI no Windows e implementação Core Audio para macOS;
+- teste WASAPI aprovado neste computador com 2 dispositivos ativos;
+- motor e DLLs de runtime incluídos no pacote Windows;
+- workflow preparado para compilar e testar o núcleo no Windows e gerar binário Universal no macOS (Intel + Apple Silicon).
 
 ## Limites desta versão
 
@@ -41,4 +46,4 @@ Atualizado em 2026-12-20.
 
 ## Próxima etapa recomendada
 
-Conectar o núcleo C++20 ao WASAPI e à interface Electron por IPC. Em seguida implementar processos isolados e o host com VST3 SDK 3.8+ e CLAP (MIT), além de AU no macOS, e integrar a convolução de IR. Depois entram NAM, edição profissional, MIDI, separação por IA, detecção de BPM e Tone Match.
+Implementar abertura/streaming de dispositivo, buffer e medição de latência em WASAPI/Core Audio. Em seguida criar processos isolados e o host com VST3 SDK 3.8+ e CLAP (MIT), além de AU no macOS, e integrar a convolução de IR. Depois entram NAM, edição profissional, MIDI, separação por IA, detecção de BPM e Tone Match.

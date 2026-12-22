@@ -36,3 +36,5 @@ Timeout, lista de bloqueio, quarentena e último plugin carregado permitirão re
 ## Marco compilado
 
 Em 2026-12-20, o primeiro `Resolvex Audio Engine 0.1.0` foi compilado no Windows com C++20/Clang. O motor já executa mixagem offline, ganho, panorama equal-power, mute e solo. Quatro testes DSP passaram. Ainda não há dispositivo WASAPI nem carregamento de plugins neste marco.
+
+Atualização: a ponte Electron ↔ motor usa protocolo JSON versionado. A enumeração nativa WASAPI encontrou duas entradas/saídas ativas no computador de desenvolvimento; a implementação equivalente Core Audio foi adicionada para a compilação macOS Universal. Streaming em tempo real ainda não está habilitado.

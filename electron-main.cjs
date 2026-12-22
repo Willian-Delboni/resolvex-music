@@ -1,4 +1,5 @@
 const { app, BrowserWindow, dialog, ipcMain, session, shell } = require("electron");
+const { execFile } = require("node:child_process");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 
@@ -40,6 +41,26 @@ async function scanPlugins() {
     .sort((a, b) => a.name.localeCompare(b.name));
   return { roots, plugins: unique, scannedAt: new Date().toISOString(), mode: "discovery-only" };
 }
+
+const nativeEnginePath = () => {
+  const executable = process.platform === "win32" ? "resolvex-audio-engine.exe" : "resolvex-audio-engine";
+  return app.isPackaged ? path.join(process.resourcesPath, "native", executable) : path.join(__dirname, "native", "build", executable);
+};
+
+const runNativeEngine = args => new Promise(resolve => {
+  const executable = nativeEnginePath();
+  try {
+    execFile(executable, args, { timeout: 3000, windowsHide: true }, (error, stdout) => {
+      if (error) return resolve({ available: false, error: error.code || error.message, path: executable });
+      try { resolve({ available: true, path: executable, ...JSON.parse(stdout.trim()) }); }
+      catch { resolve({ available: false, error: "invalid-response", path: executable }); }
+    });
+  } catch (error) {
+    resolve({ available: false, error: error.code || error.message, path: executable });
+  }
+});
+const nativeEngineStatus = () => runNativeEngine(["--health"]);
+const nativeAudioDevices = () => runNativeEngine(["--devices"]);
 
 const isTrustedLocalUrl = (url) => url.startsWith("file://");
 
@@ -91,6 +112,8 @@ app.whenReady().then(() => {
     return { canceled: false, filePath: result.filePaths[0], contents: await fs.readFile(result.filePaths[0], "utf8") };
   });
   ipcMain.handle("plugins:scan", scanPlugins);
+  ipcMain.handle("engine:status", nativeEngineStatus);
+  ipcMain.handle("engine:devices", nativeAudioDevices);
   session.defaultSession.setPermissionCheckHandler((_webContents, permission) => permission === "media");
   session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => callback(permission === "media"));
   createWindow();

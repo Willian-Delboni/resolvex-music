@@ -13,6 +13,15 @@ const path = require("node:path");
     await page.getByText("Desenvolvido por Willian Delboni").waitFor();
     const initialTracks = await page.locator(".track").count();
     if (initialTracks !== 5) throw new Error(`Esperava 5 faixas; encontrou ${initialTracks}`);
+    const nativeStatus = await page.evaluate(() => window.resolvexDesktop.nativeEngineStatus());
+    if (nativeStatus.available) {
+      await page.locator("#nativeEngineStatus").getByText(/Motor C\+\+ 0\.1\.0/).waitFor();
+      if (await page.locator("#nativeEngineStatus").getAttribute("data-protocol") !== "1") throw new Error("Protocolo do motor nativo incompatível");
+      const devices = await page.evaluate(() => window.resolvexDesktop.nativeAudioDevices());
+      if (!devices.available || !Array.isArray(devices.devices)) throw new Error("Enumeração de áudio nativo falhou");
+    } else {
+      console.warn(`Motor nativo bloqueado pelo ambiente: ${nativeStatus.error}`);
+    }
 
     await page.locator('[data-view="plugins"]').click();
     await page.locator("#scanPlugins").click();

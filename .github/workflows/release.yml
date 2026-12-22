@@ -30,6 +30,16 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: Compilar e testar núcleo nativo
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            cmake -S native -B native/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64"
+          else
+            cmake -S native -B native/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          fi
+          cmake --build native/build
+          ctest --test-dir native/build --output-on-failure
       - name: Instalar dependências
         run: npm install --no-audit --no-fund
       - name: Testar aplicação

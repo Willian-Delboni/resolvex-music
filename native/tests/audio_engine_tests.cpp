@@ -1,4 +1,5 @@
 #include "resolvex/audio_engine.hpp"
+#include "resolvex/audio_devices.hpp"
 
 #include <cmath>
 #include <iostream>
@@ -10,6 +11,9 @@ int fail(const char* message) { std::cerr << message << '\n'; return 1; }
 }
 
 int main() {
+    if (std::string { resolvex::AudioDeviceService::backendName() }.empty()) return fail("backend de áudio ausente");
+    const resolvex::AudioDeviceService deviceService;
+    const auto devices = deviceService.listActiveDevices();
     const resolvex::AudioEngine engine;
     const std::vector<float> signal { 1.0F, 0.5F, -1.0F };
 
@@ -32,6 +36,6 @@ int main() {
     const auto muted = engine.process(solo, signal.size());
     if (!near(muted.left[0], 0.0F) || !near(muted.right[0], 0.0F)) return fail("mute prioritário falhou");
 
-    std::cout << "Resolvex Audio Engine: 4 testes DSP aprovados.\n";
+    std::cout << "Resolvex Audio Engine: 4 testes DSP aprovados; backend " << deviceService.backendName() << "; " << devices.size() << " dispositivos ativos.\n";
     return 0;
 }
