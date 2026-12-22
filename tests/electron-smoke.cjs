@@ -14,6 +14,12 @@ const path = require("node:path");
     const initialTracks = await page.locator(".track").count();
     if (initialTracks !== 5) throw new Error(`Esperava 5 faixas; encontrou ${initialTracks}`);
 
+    await page.locator('[data-view="plugins"]').click();
+    await page.locator("#scanPlugins").click();
+    await page.locator("#pluginStatus").getByText(/Varredura segura concluída/).waitFor();
+    if (!/^\d+$/.test(await page.locator("#pluginTotal").innerText())) throw new Error("Catálogo de plugins inválido");
+    await page.locator('[data-view="studio"]').click();
+
     await page.locator("#addTrack").click();
     if ((await page.locator(".track").count()) !== 6) throw new Error("Criação de faixa falhou");
 
@@ -53,7 +59,7 @@ const path = require("node:path");
     if ((await page.locator(".track").count()) !== 7) throw new Error("Faixa gravada não foi criada");
 
     if (errors.length) throw new Error(`Erros na página: ${errors.join(" | ")}`);
-    console.log("Electron smoke test aprovado: janela, faixas, mixer, histórico, metrônomo, transporte e gravação.");
+    console.log("Electron smoke test aprovado: plugins, faixas, mixer, histórico, metrônomo, transporte e gravação.");
   } finally {
     await app.close();
   }

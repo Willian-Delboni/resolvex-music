@@ -29,6 +29,7 @@
         <button class="nav-item" data-view="separate"><span>✦</span>Separar com IA <i>PRO</i></button>
         <button class="nav-item" data-view="tone"><span>◉</span>Copiar timbre</button>
         <button class="nav-item" data-view="tuner"><span>⌁</span>Afinador</button>
+        <button class="nav-item" data-view="plugins"><span>⬡</span>Plugins <i>NOVO</i></button>
         <p class="nav-label">BIBLIOTECA</p>
         <button class="nav-item" data-view="projects"><span>▱</span>Meus projetos</button>
         <button class="nav-item" data-view="tones"><span>⎍</span>Meus timbres</button>
@@ -111,6 +112,23 @@
             <button id="separateAction">Separar esta música <span>→</span></button>
           </article>
         </section>
+      </section>
+      <section class="workspace plugin-workspace" id="pluginWorkspace" hidden>
+        <div class="plugin-heading">
+          <div><p class="eyebrow">CENTRAL DE PLUGINS</p><h1>Seus plugins, organizados.</h1><p>Descubra VST3 e CLAP no Windows; VST3, CLAP e AU no macOS. Nenhum plugin é executado durante esta varredura.</p></div>
+          <button class="export" id="scanPlugins">↻ Verificar plugins</button>
+        </div>
+        <div class="plugin-summary">
+          <article><strong id="pluginTotal">—</strong><span>Detectados</span></article>
+          <article><strong id="vstTotal">—</strong><span>VST3</span></article>
+          <article><strong id="clapTotal">—</strong><span>CLAP</span></article>
+          <article><strong id="auTotal">—</strong><span>Audio Units</span></article>
+        </div>
+        <div class="plugin-panel">
+          <div class="plugin-toolbar"><input id="pluginSearch" type="search" placeholder="Buscar plugin…"><span id="pluginStatus">Pronto para verificar o sistema.</span></div>
+          <div class="plugin-list" id="pluginList"><p class="empty-state">Clique em “Verificar plugins” para criar o catálogo local.</p></div>
+        </div>
+        <p class="plugin-note">Nesta fase o catálogo é seguro e somente identifica os arquivos. Carregamento e processamento de áudio serão habilitados pelo núcleo nativo isolado.</p>
       </section>
     </main>
   </div>

@@ -2,6 +2,45 @@ const { app, BrowserWindow, dialog, ipcMain, session, shell } = require("electro
 const fs = require("node:fs/promises");
 const path = require("node:path");
 
+const pluginRoots = () => process.platform === "darwin" ? [
+  "/Library/Audio/Plug-Ins/VST3", path.join(app.getPath("home"), "Library/Audio/Plug-Ins/VST3"),
+  "/Library/Audio/Plug-Ins/Components", path.join(app.getPath("home"), "Library/Audio/Plug-Ins/Components"),
+  "/Library/Audio/Plug-Ins/CLAP", path.join(app.getPath("home"), "Library/Audio/Plug-Ins/CLAP")
+] : [
+  path.join(process.env.CommonProgramFiles || "C:\\Program Files\\Common Files", "VST3"),
+  path.join(process.env.CommonProgramFiles || "C:\\Program Files\\Common Files", "CLAP"),
+  path.join(process.env.LOCALAPPDATA || app.getPath("home"), "Programs/Common/VST3"),
+  path.join(process.env.LOCALAPPDATA || app.getPath("home"), "Programs/Common/CLAP")
+];
+
+const pluginFormat = filePath => {
+  const extension = path.extname(filePath).toLowerCase();
+  return extension === ".vst3" ? "VST3" : extension === ".clap" ? "CLAP" : extension === ".component" ? "AU" : null;
+};
+
+async function scanPluginDirectory(root, results, depth = 0) {
+  if (depth > 8) return;
+  let entries;
+  try { entries = await fs.readdir(root, { withFileTypes: true }); } catch { return; }
+  for (const entry of entries) {
+    const filePath = path.join(root, entry.name);
+    const format = pluginFormat(filePath);
+    if (format) {
+      results.push({ name: path.basename(entry.name, path.extname(entry.name)), format, path: filePath, bundle: entry.isDirectory() });
+      continue;
+    }
+    if (entry.isDirectory() && !entry.isSymbolicLink()) await scanPluginDirectory(filePath, results, depth + 1);
+  }
+}
+
+async function scanPlugins() {
+  const roots = pluginRoots(), plugins = [];
+  for (const root of roots) await scanPluginDirectory(root, plugins);
+  const unique = [...new Map(plugins.map(plugin => [`${plugin.format}:${plugin.path.toLowerCase()}`, plugin])).values()]
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return { roots, plugins: unique, scannedAt: new Date().toISOString(), mode: "discovery-only" };
+}
+
 const isTrustedLocalUrl = (url) => url.startsWith("file://");
 
 function createWindow() {
@@ -51,6 +90,7 @@ app.whenReady().then(() => {
     if (result.canceled || !result.filePaths[0]) return { canceled: true };
     return { canceled: false, filePath: result.filePaths[0], contents: await fs.readFile(result.filePaths[0], "utf8") };
   });
+  ipcMain.handle("plugins:scan", scanPlugins);
   session.defaultSession.setPermissionCheckHandler((_webContents, permission) => permission === "media");
   session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => callback(permission === "media"));
   createWindow();

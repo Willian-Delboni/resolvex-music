@@ -25,14 +25,16 @@ Atualizado em 2026-12-20.
 - histórico real de desfazer/refazer;
 - salvamento e abertura de projeto `.resolvex`, incluindo áudio incorporado;
 - teste automatizado ampliado para mixer e histórico.
+- central de plugins com descoberta segura de VST3/CLAP no Windows e VST3/CLAP/AU no macOS;
+- scanner inicial apenas cataloga arquivos e nunca executa o plugin durante esta fase.
 
 ## Limites desta versão
 
 - a separação por IA ainda não executa um modelo real;
 - NAM e IR ainda não processam áudio;
-- edição avançada de clipes, host de plugins e renderização final ainda não estão ligados ao núcleo nativo;
+- edição avançada de clipes, carregamento/processamento de plugins e renderização final ainda não estão ligados ao núcleo nativo;
 - os instaladores beta ainda não têm assinatura digital nem notarização da Apple.
 
 ## Próxima etapa recomendada
 
-Criar o esqueleto C++/JUCE e conectar dispositivos ASIO/WASAPI/Core Audio. Em seguida implementar o host VST3/CLAP/AU com scanner isolado e integrar a convolução de IR. Depois entram NAM, edição profissional, MIDI, separação por IA, detecção de BPM e Tone Match.
+Criar o núcleo C++20 proprietário com WASAPI/Core Audio e processos isolados. Em seguida implementar o host com VST3 SDK 3.8+ e CLAP (MIT), além de AU no macOS, e integrar a convolução de IR. Depois entram NAM, edição profissional, MIDI, separação por IA, detecção de BPM e Tone Match.

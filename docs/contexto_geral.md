@@ -25,13 +25,16 @@ Fluxo principal: **importar → separar → escolher referência → preparar ti
 
 | Camada | Solução | Motivo |
 |---|---|---|
-| Áudio em tempo real | C++20 + JUCE | Um núcleo para ASIO/WASAPI/Core Audio, baixa latência e plugins |
+| Áudio em tempo real | C++20 + APIs nativas | WASAPI/Core Audio, controle da latência e propriedade integral do núcleo |
+| Host de plugins | VST3 SDK 3.8+ + CLAP | Padrões MIT compatíveis com o produto proprietário; AU via APIs Apple |
 | Separação local | Demucs/MDX via processo isolado | Modelos maduros e execução sem enviar música do usuário |
 | Amplificação | NeuralAmpModelerCore | Compatibilidade com arquivos `.nam` |
 | Gabinete | convolução FFT | Compatibilidade com IRs WAV e monitoramento eficiente |
 | Análise de tempo | onset/beat tracking | BPM, grade e metrônomo automáticos |
 | Projeto | SQLite + arquivos de áudio | edição não destrutiva, salvamento incremental e recuperação |
 | Interface | camada web compartilhada + ponte nativa | iteração visual rápida sem comprometer o motor de áudio |
+
+JUCE não será incorporado aos binários distribuídos sem uma decisão específica de licenciamento. O produto continuará usando dependências permissivas e avisos de terceiros documentados.
 
 ## Princípios de experiência
 

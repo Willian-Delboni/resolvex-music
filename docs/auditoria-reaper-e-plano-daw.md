@@ -83,7 +83,7 @@ O Resolvex Music terá identidade, código e experiência próprios. O REAPER se
 ## Sequência de implementação
 
 1. **Fundação DAW:** projeto, histórico, transporte, faixas, mixer, gravação e salvamento.
-2. **Núcleo nativo:** JUCE, ASIO/WASAPI/Core Audio, timeline/clipes e render WAV.
+2. **Núcleo nativo:** C++20 proprietário, WASAPI/Core Audio, timeline/clipes e render WAV; ASIO após auditoria do SDK.
 3. **Host de plugins:** VST3/CLAP/AU, scanner isolado, cadeias, presets e PDC.
 4. **Edição profissional:** split, trim, fades, crossfades, takes, comping, ripple e warp.
 5. **MIDI:** gravação, piano roll, CC/MPE, instrumentos e hardware.
