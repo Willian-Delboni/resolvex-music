@@ -36,6 +36,9 @@ Atualizado em 2026-12-20.
 - teste WASAPI aprovado neste computador com 2 dispositivos ativos;
 - motor e DLLs de runtime incluídos no pacote Windows;
 - workflow preparado para compilar e testar o núcleo no Windows e gerar binário Universal no macOS (Intel + Apple Silicon).
+- sondagem real do dispositivo padrão: taxa de amostragem, canais, buffer e latência estimada;
+- tela de configuração conectada aos dados nativos do WASAPI/Core Audio;
+- testes automatizados cobrem a abertura da configuração nativa de áudio.
 
 ## Limites desta versão
 
@@ -46,4 +49,4 @@ Atualizado em 2026-12-20.
 
 ## Próxima etapa recomendada
 
-Implementar abertura/streaming de dispositivo, buffer e medição de latência em WASAPI/Core Audio. Em seguida criar processos isolados e o host com VST3 SDK 3.8+ e CLAP (MIT), além de AU no macOS, e integrar a convolução de IR. Depois entram NAM, edição profissional, MIDI, separação por IA, detecção de BPM e Tone Match.
+Implementar streaming contínuo e callback de baixa latência em WASAPI/Core Audio. Em seguida criar processos isolados e o host com VST3 SDK 3.8+ e CLAP (MIT), além de AU no macOS, e integrar a convolução de IR. Depois entram NAM, edição profissional, MIDI, separação por IA, detecção de BPM e Tone Match.

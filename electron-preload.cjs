@@ -7,5 +7,6 @@ contextBridge.exposeInMainWorld("resolvexDesktop", Object.freeze({
   openProject: () => ipcRenderer.invoke("project:open"),
   scanPlugins: () => ipcRenderer.invoke("plugins:scan"),
   nativeEngineStatus: () => ipcRenderer.invoke("engine:status"),
-  nativeAudioDevices: () => ipcRenderer.invoke("engine:devices")
+  nativeAudioDevices: () => ipcRenderer.invoke("engine:devices"),
+  nativeAudioProbe: () => ipcRenderer.invoke("engine:audio-probe")
 }));

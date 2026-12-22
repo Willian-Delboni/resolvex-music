@@ -30,6 +30,12 @@ int main(const int argc, const char* const* argv) {
         std::cout << "]}\n";
         return 0;
     }
+    if (command == "--audio-probe") {
+        const resolvex::AudioDeviceService service;
+        const auto probe = service.probeDefaultOutput();
+        std::cout << "{\"available\":" << (probe.available ? "true" : "false") << ",\"backend\":\"" << jsonEscape(probe.backend) << "\",\"deviceName\":\"" << jsonEscape(probe.deviceName) << "\",\"sampleRate\":" << probe.sampleRate << ",\"channels\":" << probe.channels << ",\"bufferFrames\":" << probe.bufferFrames << ",\"estimatedLatencyMs\":" << probe.estimatedLatencyMs << "}\n";
+        return 0;
+    }
     if (command != "--health") {
         std::cerr << "comando desconhecido\n";
         return 2;

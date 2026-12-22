@@ -2,6 +2,7 @@
 
 #if defined(_WIN32)
 #include <windows.h>
+#include <audioclient.h>
 #include <functiondiscoverykeys_devpkey.h>
 #include <mmdeviceapi.h>
 #include <propvarutil.h>
@@ -55,6 +56,43 @@ std::vector<AudioDeviceInfo> AudioDeviceService::listActiveDevices() const {
     if (SUCCEEDED(initialized)) CoUninitialize();
     return devices;
 }
+
+AudioProbeResult AudioDeviceService::probeDefaultOutput() const {
+    AudioProbeResult result;
+    result.backend = backendName();
+    const HRESULT initialized = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+    IMMDeviceEnumerator* enumerator = nullptr;
+    IMMDevice* device = nullptr;
+    IAudioClient* client = nullptr;
+    IPropertyStore* properties = nullptr;
+    WAVEFORMATEX* format = nullptr;
+    PROPVARIANT name;
+    PropVariantInit(&name);
+    if (SUCCEEDED(CoCreateInstance(__uuidof(MMDeviceEnumerator), nullptr, CLSCTX_ALL, IID_PPV_ARGS(&enumerator))) && enumerator != nullptr &&
+        SUCCEEDED(enumerator->GetDefaultAudioEndpoint(eRender, eConsole, &device)) && device != nullptr &&
+        SUCCEEDED(device->Activate(__uuidof(IAudioClient), CLSCTX_ALL, nullptr, reinterpret_cast<void**>(&client))) && client != nullptr &&
+        SUCCEEDED(client->GetMixFormat(&format)) && format != nullptr) {
+        result.sampleRate = format->nSamplesPerSec;
+        result.channels = format->nChannels;
+        if (SUCCEEDED(client->Initialize(AUDCLNT_SHAREMODE_SHARED, 0, 0, 0, format, nullptr))) {
+            UINT32 frames = 0;
+            if (SUCCEEDED(client->GetBufferSize(&frames))) {
+                result.bufferFrames = frames;
+                result.estimatedLatencyMs = result.sampleRate == 0 ? 0.0 : 1000.0 * static_cast<double>(frames) / result.sampleRate;
+                result.available = true;
+            }
+        }
+        if (SUCCEEDED(device->OpenPropertyStore(STGM_READ, &properties)) && properties != nullptr && SUCCEEDED(properties->GetValue(PKEY_Device_FriendlyName, &name)) && name.vt == VT_LPWSTR) result.deviceName = utf8(name.pwszVal);
+    }
+    PropVariantClear(&name);
+    if (format != nullptr) CoTaskMemFree(format);
+    if (properties != nullptr) properties->Release();
+    if (client != nullptr) client->Release();
+    if (device != nullptr) device->Release();
+    if (enumerator != nullptr) enumerator->Release();
+    if (SUCCEEDED(initialized)) CoUninitialize();
+    return result;
+}
 } // namespace resolvex
 
 #elif defined(__APPLE__)
@@ -100,11 +138,52 @@ std::vector<AudioDeviceInfo> AudioDeviceService::listActiveDevices() const {
     }
     return devices;
 }
+
+AudioProbeResult AudioDeviceService::probeDefaultOutput() const {
+    AudioProbeResult result;
+    result.backend = backendName();
+    AudioDeviceID device = kAudioObjectUnknown;
+    UInt32 size = sizeof(device);
+    AudioObjectPropertyAddress defaultAddress { kAudioHardwarePropertyDefaultOutputDevice, kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyElementMain };
+    if (AudioObjectGetPropertyData(kAudioObjectSystemObject, &defaultAddress, 0, nullptr, &size, &device) != noErr || device == kAudioObjectUnknown) return result;
+    result.deviceName = stringProperty(device, kAudioObjectPropertyName);
+    Float64 rate = 0;
+    UInt32 frames = 0;
+    UInt32 latency = 0;
+    UInt32 safety = 0;
+    AudioObjectPropertyAddress rateAddress { kAudioDevicePropertyNominalSampleRate, kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyElementMain };
+    size = sizeof(rate);
+    AudioObjectGetPropertyData(device, &rateAddress, 0, nullptr, &size, &rate);
+    AudioObjectPropertyAddress bufferAddress { kAudioDevicePropertyBufferFrameSize, kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyElementMain };
+    size = sizeof(frames);
+    AudioObjectGetPropertyData(device, &bufferAddress, 0, nullptr, &size, &frames);
+    AudioObjectPropertyAddress latencyAddress { kAudioDevicePropertyLatency, kAudioDevicePropertyScopeOutput, kAudioObjectPropertyElementMain };
+    size = sizeof(latency);
+    AudioObjectGetPropertyData(device, &latencyAddress, 0, nullptr, &size, &latency);
+    AudioObjectPropertyAddress safetyAddress { kAudioDevicePropertySafetyOffset, kAudioDevicePropertyScopeOutput, kAudioObjectPropertyElementMain };
+    size = sizeof(safety);
+    AudioObjectGetPropertyData(device, &safetyAddress, 0, nullptr, &size, &safety);
+    AudioObjectPropertyAddress streamsAddress { kAudioDevicePropertyStreamConfiguration, kAudioDevicePropertyScopeOutput, kAudioObjectPropertyElementMain };
+    UInt32 streamsSize = 0;
+    if (AudioObjectGetPropertyDataSize(device, &streamsAddress, 0, nullptr, &streamsSize) == noErr && streamsSize > 0) {
+        std::vector<unsigned char> storage(streamsSize);
+        auto* list = reinterpret_cast<AudioBufferList*>(storage.data());
+        if (AudioObjectGetPropertyData(device, &streamsAddress, 0, nullptr, &streamsSize, list) == noErr) {
+            for (UInt32 index = 0; index < list->mNumberBuffers; ++index) result.channels += list->mBuffers[index].mNumberChannels;
+        }
+    }
+    result.sampleRate = static_cast<unsigned int>(rate);
+    result.bufferFrames = frames;
+    result.estimatedLatencyMs = rate <= 0.0 ? 0.0 : 1000.0 * static_cast<double>(frames + latency + safety) / rate;
+    result.available = result.sampleRate > 0 && result.channels > 0 && result.bufferFrames > 0;
+    return result;
+}
 } // namespace resolvex
 
 #else
 namespace resolvex {
 const char* AudioDeviceService::backendName() { return "unsupported"; }
 std::vector<AudioDeviceInfo> AudioDeviceService::listActiveDevices() const { return {}; }
+AudioProbeResult AudioDeviceService::probeDefaultOutput() const { return { false, backendName(), {}, 0, 0, 0, 0.0 }; }
 } // namespace resolvex
 #endif

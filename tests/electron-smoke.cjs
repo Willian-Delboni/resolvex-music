@@ -19,6 +19,11 @@ const path = require("node:path");
       if (await page.locator("#nativeEngineStatus").getAttribute("data-protocol") !== "1") throw new Error("Protocolo do motor nativo incompatível");
       const devices = await page.evaluate(() => window.resolvexDesktop.nativeAudioDevices());
       if (!devices.available || !Array.isArray(devices.devices)) throw new Error("Enumeração de áudio nativo falhou");
+      const probe = await page.evaluate(() => window.resolvexDesktop.nativeAudioProbe());
+      if (!probe.available && probe.backend !== "WASAPI" && probe.backend !== "Core Audio") throw new Error("Sondagem do dispositivo padrão inválida");
+      await page.locator("#audioSetup").click();
+      await page.locator("#modal").getByText(/WASAPI|Core Audio/).waitFor();
+      await page.locator(".modal-close").click();
     } else {
       console.warn(`Motor nativo bloqueado pelo ambiente: ${nativeStatus.error}`);
     }
