@@ -46,6 +46,9 @@ Atualizado em 2026-12-22.
 - cinco testes do buffer cobrem capacidade, falta de dados, retorno circular e limpeza, somados aos quatro testes DSP;
 - ponte de callback em tempo real com silêncio de proteção e telemetria atômica de underruns, overruns e quadros descartados;
 - treze verificações nativas aprovadas localmente: quatro DSP, cinco do buffer e quatro do callback.
+- saída física silenciosa ligada ao WASAPI e preparada para Core Audio, usando o callback real do dispositivo;
+- teste físico local aprovado em 48 kHz estéreo: 28 callbacks, 13.440 quadros, zero underruns e zero overruns;
+- diagnóstico de estabilidade exposto na configuração de áudio da interface Electron.
 
 ## Limites desta versão
 
@@ -57,4 +60,4 @@ Atualizado em 2026-12-22.
 
 ## Próxima etapa recomendada
 
-Conectar a ponte de tempo real aos callbacks físicos de baixa latência em WASAPI/Core Audio. Em seguida criar processos isolados e o host com VST3 SDK 3.8+ e CLAP (MIT), além de AU no macOS, e integrar a convolução de IR. Depois entram NAM, edição profissional, MIDI, separação por IA, detecção de BPM e Tone Match.
+Transformar a sonda física em um fluxo persistente de entrada e saída, com seleção de dispositivo e tamanhos de buffer. Em seguida criar processos isolados e o host com VST3 SDK 3.8+ e CLAP (MIT), além de AU no macOS, e integrar a convolução de IR. Depois entram NAM, edição profissional, MIDI, separação por IA, detecção de BPM e Tone Match.

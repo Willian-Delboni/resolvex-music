@@ -62,6 +62,7 @@ const runNativeEngine = args => new Promise(resolve => {
 const nativeEngineStatus = () => runNativeEngine(["--health"]);
 const nativeAudioDevices = () => runNativeEngine(["--devices"]);
 const nativeAudioProbe = () => runNativeEngine(["--audio-probe"]);
+const nativeStreamProbe = () => runNativeEngine(["--stream-probe"]);
 
 const isTrustedLocalUrl = (url) => url.startsWith("file://");
 
@@ -116,6 +117,7 @@ app.whenReady().then(() => {
   ipcMain.handle("engine:status", nativeEngineStatus);
   ipcMain.handle("engine:devices", nativeAudioDevices);
   ipcMain.handle("engine:audio-probe", nativeAudioProbe);
+  ipcMain.handle("engine:stream-probe", nativeStreamProbe);
   session.defaultSession.setPermissionCheckHandler((_webContents, permission) => permission === "media");
   session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => callback(permission === "media"));
   createWindow();

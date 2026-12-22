@@ -1,6 +1,8 @@
 #include "resolvex/audio_engine.hpp"
 #include "resolvex/audio_devices.hpp"
+#include "resolvex/audio_output.hpp"
 
+#include <chrono>
 #include <iostream>
 #include <string_view>
 
@@ -35,6 +37,11 @@ int main(const int argc, const char* const* argv) {
         const auto probe = service.probeDefaultOutput();
         std::cout << "{\"available\":" << (probe.available ? "true" : "false") << ",\"backend\":\"" << jsonEscape(probe.backend) << "\",\"deviceName\":\"" << jsonEscape(probe.deviceName) << "\",\"sampleRate\":" << probe.sampleRate << ",\"channels\":" << probe.channels << ",\"bufferFrames\":" << probe.bufferFrames << ",\"estimatedLatencyMs\":" << probe.estimatedLatencyMs << "}\n";
         return 0;
+    }
+    if (command == "--stream-probe") {
+        const auto probe = resolvex::AudioOutputService {}.runSilentProbe(std::chrono::milliseconds { 250 });
+        std::cout << "{\"available\":" << (probe.available ? "true" : "false") << ",\"started\":" << (probe.started ? "true" : "false") << ",\"backend\":\"" << jsonEscape(probe.backend) << "\",\"error\":\"" << jsonEscape(probe.error) << "\",\"sampleRate\":" << probe.sampleRate << ",\"channels\":" << probe.channels << ",\"bufferFrames\":" << probe.bufferFrames << ",\"callbacks\":" << probe.stats.callbackCount << ",\"renderedFrames\":" << probe.stats.renderedFrames << ",\"underruns\":" << probe.stats.underrunCount << ",\"overruns\":" << probe.stats.overrunCount << "}\n";
+        return probe.available && !probe.started ? 3 : 0;
     }
     if (command != "--health") {
         std::cerr << "comando desconhecido\n";

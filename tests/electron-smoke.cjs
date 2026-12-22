@@ -21,8 +21,11 @@ const path = require("node:path");
       if (!devices.available || !Array.isArray(devices.devices)) throw new Error("Enumeração de áudio nativo falhou");
       const probe = await page.evaluate(() => window.resolvexDesktop.nativeAudioProbe());
       if (!probe.available && probe.backend !== "WASAPI" && probe.backend !== "Core Audio") throw new Error("Sondagem do dispositivo padrão inválida");
+      const stream = await page.evaluate(() => window.resolvexDesktop.nativeStreamProbe());
+      if (stream.started && (stream.callbacks < 1 || stream.renderedFrames < 1)) throw new Error("Callback físico não processou áudio");
       await page.locator("#audioSetup").click();
       await page.locator("#modal").getByText(/WASAPI|Core Audio/).waitFor();
+      await page.locator("#modal").getByText(/Teste em tempo real/).waitFor();
       await page.locator(".modal-close").click();
     } else {
       console.warn(`Motor nativo bloqueado pelo ambiente: ${nativeStatus.error}`);
